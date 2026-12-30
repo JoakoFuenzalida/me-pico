@@ -1,0 +1,63 @@
+# Me Picó
+
+PWA de pesca recreativa en Chile: bitácora de salidas, spots, equipo y álbum de especies. Funciona completa sin señal. Proyecto personal de Joako, para él y unos pocos amigos. No es comercial.
+
+**Estado:** plan de la Fase 1 aprobado por Joako el 30-12-2026. Todavía no hay código. Se parte por la tarea 1 de `docs/roadmap.md`.
+
+## Cómo trabajar
+
+- Hablarle a Joako en español de Chile, cercano y claro. Código, tablas y commits en inglés. Textos de la interfaz en español (es-CL).
+- Separar lo que se sabe de lo que se supone. No inventar APIs, licencias ni normas: si depende de algo externo, decir qué verificar y dónde.
+- Costo $0. Avisar **antes** de cualquier cosa que pueda generar un cobro.
+- Decisión técnica importante: un ADR corto en `docs/adr/` (contexto, opciones, decisión, consecuencias). Solo Joako pasa un ADR a "aceptado".
+- Una rama por tarea, PR con descripción, commits chicos con Conventional Commits.
+
+## Dónde está cada cosa
+
+| Documento | Contenido |
+|---|---|
+| `docs/vision.md` | Problema, usuarios, alcance |
+| `docs/architecture.md` | Stack, sincronización, límites, riesgos |
+| `docs/data-model.md` | Tablas, ficha, RLS |
+| `docs/roadmap.md` | Fases y tareas |
+| `docs/research.md` | APIs, licencias y normas: verificado y pendiente |
+| `docs/ideas.md` | Propuestas sin aprobar |
+| `docs/adr/` | Decisiones |
+
+## Reglas que no se rompen
+
+1. **Guardar nunca depende de la red.** Las pantallas leen y escriben en Dexie. Solo el motor de sync habla con las tablas de Supabase.
+2. **Dato y marca de pendiente, en la misma transacción.**
+3. **Los ids se crean en el celular.** Todo envío se puede repetir sin duplicar.
+4. **Borrar es `deleted_at`.**
+5. **RLS en toda tabla y bucket, con prueba** de que otro usuario no lee ni escribe.
+6. **Migraciones que solo agregan.** Hay celulares con versiones viejas y datos sin subir.
+7. **Spots privados por defecto.** Compartido con amigos es el punto exacto. A un desconocido nunca le llega, tampoco por API.
+8. **Las normas avisan y no bloquean.** Siempre con fuente y fecha de revisión. La app nunca dice que algo es legal. Ante contradicción, la regla más estricta.
+9. **La ficha de bitácora respeta el orden de campos** de `docs/data-model.md`.
+10. **Una medida sin origen no se guarda:** `measured` o `estimated`.
+11. **Lo desconocido no es válido.** Si a una caña le falta el rango, la validación responde "no puedo revisarlo".
+
+## Nunca en el repo (es público)
+
+Spots reales, fotos, correos, ubicación de casa ni claves. Los datos de cada persona van en `seed/private/`, fuera de git. Los ejemplos y pruebas usan lugares inventados. La clave `service_role` de Supabase no se usa en el front.
+
+## Convenciones
+
+- Unidades en el nombre: `length_cm`, `weight_g`, `rated_kg`.
+- Horas en UTC en la base, `America/Santiago` en pantalla. "El mismo día" es siempre el día local.
+- La lógica sin pantalla ni red va en `packages/domain`, con pruebas.
+- Los textos de la interfaz van en el archivo de textos, no sueltos en los componentes.
+- Todo dato de especie o norma guarda fuente, licencia si aplica, y fecha.
+
+## Comandos
+
+Todavía no existen. Se crean en las tareas 1, 2 y 19 y se documentan aquí. Nombres previstos:
+
+| Comando | Hará |
+|---|---|
+| `pnpm dev` | App en local |
+| `pnpm check` | Tipos, lint y formato |
+| `pnpm test` | Unitarias |
+| `pnpm test:e2e` | Playwright, incluido sin conexión |
+| `pnpm test:db` | RLS contra Supabase local |
