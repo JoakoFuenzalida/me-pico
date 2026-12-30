@@ -1,0 +1,191 @@
+# Arquitectura
+
+Estado al 30-12-2026. Decisiones aprobadas por Joako ese día.
+
+## Resumen
+
+La app vive en el celular. Cada pantalla lee y escribe en una base local (IndexedDB). Un proceso aparte copia los cambios a Supabase cuando hay señal. Si la nube está caída, pausada o sin señal, la app no se entera.
+
+```mermaid
+flowchart LR
+  subgraph phone["Celular (PWA)"]
+    UI["Pantallas React"]
+    DOM["packages/domain<br/>reglas y validaciones"]
+    DB[("Dexie / IndexedDB<br/>datos, fotos, cola")]
+    SYNC["Motor de sync"]
+    SW["Service worker<br/>app guardada"]
+    UI --> DOM
+    UI <--> DB
+    DB <--> SYNC
+    SW --> UI
+  end
+  subgraph cloud["Supabase (plan gratis)"]
+    AUTH["Auth"]
+    PG[("Postgres + PostGIS<br/>RLS en todas las tablas")]
+    ST[("Storage<br/>fotos privadas")]
+  end
+  VERCEL["Vercel<br/>archivos estáticos"] --> SW
+  SYNC <--> PG
+  SYNC <--> ST
+  UI --> AUTH
+  MAP["OpenFreeMap"] --> UI
+  METEO["Open-Meteo<br/>Fase 2"] -.-> UI
+```
+
+## Decisiones
+
+| ADR | Tema | Decisión | Estado |
+|---|---|---|---|
+| [0001](adr/0001-frontend-framework.md) | Front | React + Vite | **Aceptado** |
+| [0002](adr/0002-offline-sync.md) | Sin conexión | Dexie con cola de cambios propia | **Aceptado** |
+| [0003](adr/0003-gear-model.md) | Equipo | Una tabla por tipo, líneas y líderes juntos | **Aceptado** |
+| [0004](adr/0004-map-provider.md) | Mapas | MapLibre + OpenFreeMap | **Aceptado** |
+| [0005](adr/0005-spot-privacy.md) | Privacidad de spots | Privado por defecto, exacto para amigos | **Aceptado**, salvo la parte pública |
+| [0006](adr/0006-backend-and-accounts.md) | Nube y cuentas | Supabase, cuentas solo por invitación | **Aceptado** |
+| [0007](adr/0007-regulation-checks.md) | Revisión de normas | En el celular, no en un trigger | **Aceptado** (Fase 2) |
+
+## Stack
+
+Versiones publicadas en npm al 30-12-2026. Se fijan en el lockfile al crear el repo.
+
+| Pieza | Elección | Para qué |
+|---|---|---|
+| UI | React 19, Vite 8, TypeScript | |
+| Rutas | React Router 8, modo SPA | Rutas con ids creados en el celular |
+| PWA | vite-plugin-pwa 2 (Workbox) | Precarga la app completa |
+| Datos locales | Dexie 4 + dexie-react-hooks | Las pantallas se actualizan solas al cambiar la base |
+| Formularios | Zod | Un solo esquema valida formulario, importación y datos bajados |
+| Mapa | MapLibre GL 6 | |
+| Estilos | Tailwind 4 | |
+| Nube | Supabase (Postgres, PostGIS, Auth, Storage) | |
+| Pruebas | Vitest, Playwright, pgTAP | Lógica, flujos sin conexión, RLS |
+
+**Lo que no usamos, y por qué**
+
+- *TanStack Query*: los datos salen de Dexie, no de la red.
+- *Edge Functions*: en las Fases 1 y 2 no hacen falta. Open-Meteo no pide clave y se puede llamar desde el celular. Así, además, cada persona usa su propia IP y no la compartida de un servidor.
+- *Turborepo*: con una app y un paquete, pnpm workspaces basta.
+- *Librería de i18n*: los textos van en un solo archivo tipado (`es-CL`). Cuando exista un segundo idioma se agrega la librería.
+
+## Estructura del repo
+
+```text
+apps/web/            PWA (pantallas, base local, sync)
+packages/domain/     Lógica pura, sin React ni red: validaciones de equipo,
+                     unidades, código de ficha, revisión de normas
+supabase/            Migraciones, pruebas de RLS, datos públicos de ejemplo
+seed/private/        Datos reales de cada uno. Fuera de git
+docs/                Esta documentación
+```
+
+## Sincronización
+
+### Estado de cada registro
+
+Lo ve el usuario en cada salida, con un contador general de pendientes.
+
+```mermaid
+stateDiagram-v2
+  [*] --> Pendiente: guardar en el celular
+  Pendiente --> Enviando: hay señal
+  Enviando --> Sincronizado: la nube confirma
+  Enviando --> Pendiente: sin red o error del servidor
+  Enviando --> ConError: la nube lo rechaza
+  ConError --> Pendiente: el usuario corrige
+  Sincronizado --> Pendiente: editar o borrar
+```
+
+### Guardar y subir
+
+```mermaid
+sequenceDiagram
+  participant P as Pantalla
+  participant D as Dexie
+  participant S as Sync
+  participant N as Supabase
+  P->>D: transacción: registro + marca de pendiente
+  D-->>P: guardado (sin red)
+  Note over S: al abrir, al volver la señal,<br/>tras guardar o con el botón
+  S->>D: leer marcas en orden de dependencias
+  S->>N: upsert por id
+  N-->>S: fila final, con número de revisión
+  S->>D: guardar fila y quitar la marca si no cambió mientras tanto
+  S->>N: subir fotos pendientes
+  S->>N: traer filas con revisión mayor a la última
+  N-->>S: cambios
+  S->>D: aplicar, salvo filas con marca pendiente
+```
+
+### Reglas
+
+1. **El id se crea en el celular** (`crypto.randomUUID()`). Reintentar un envío nunca duplica.
+2. **La cola guarda marcas, no copias.** Cada marca dice "esta fila cambió". Al enviar se lee la fila actual. Cien ediciones sin señal son un solo envío.
+3. **Registro y marca se escriben en la misma transacción.** No puede quedar un dato sin marca.
+4. **Orden de subida:** equipo, combos, spots, salidas, capturas, fichas de foto y al final los archivos de foto. Así ninguna fila llega antes que aquello a lo que apunta.
+5. **Conflictos: gana la última edición, por fila completa**, según `edited_at`. Un trigger descarta en la nube una edición más vieja que la guardada. Con un celular por persona, y cada uno editando solo lo suyo, el caso es raro.
+6. **Borrar es marcar `deleted_at`.** El otro lado se entera y no reaparece.
+7. **Bajar es incremental**, por un número de revisión (`rev`) que asigna la nube. Se repite un tramo chico de revisiones ya vistas, porque dos transacciones simultáneas pueden confirmarse en desorden. Repetir es inofensivo.
+8. **Una sola sincronización a la vez**, con Web Locks, aunque haya dos pestañas abiertas.
+9. **Error de red o de servidor:** se reintenta con espera creciente. **Rechazo de datos:** queda "con error" a la vista y no traba al resto.
+10. **Las fotos van aparte.** Se comprimen en el celular, suben a `{owner_id}/{photo_id}.webp` y se bajan solo al mirarlas.
+
+### Cambios de esquema
+
+Un celular puede pasar semanas sin abrir la app y después subir datos con una versión vieja. Por eso:
+
+- Las migraciones de la nube solo **agregan**. Renombrar o borrar se hace en dos versiones separadas.
+- La base local se versiona con Dexie desde el primer día, y cada salto de versión tiene prueba.
+- Cuando hay versión nueva la app avisa y el usuario decide cuándo recargar, nunca en medio de un formulario.
+
+### Diferencias entre celulares
+
+| | Android | iPhone |
+|---|---|---|
+| Instalación | Aviso del navegador | Manual, desde "Agregar a inicio". La app muestra los pasos |
+| Sync en segundo plano | Posible, como extra | [No existe](https://caniuse.com/background-sync). Se sincroniza al abrir |
+| Riesgo de borrado local | Bajo | Safari puede borrar datos de webs no instaladas tras 7 días de uso. Instalada lleva su propia cuenta |
+
+En ambos se pide almacenamiento persistente. Si la app no está instalada en iPhone y hay pendientes, se advierte.
+
+### Cuenta y datos locales
+
+- La **primera** vez hay que entrar con señal. Después la app abre sin validar la sesión contra la nube.
+- Si la sesión vence, se sigue registrando. Solo se detiene la sincronización hasta volver a entrar.
+- Cerrar sesión con pendientes pide confirmación, porque borra la base local.
+
+## Fotos
+
+Supuesto de tamaño: 250 KB por foto comprimida, unas 4.000 fotos en el GB gratis. Se mide con fotos reales en la Fase 1.
+
+1. Se lee el EXIF (fecha y GPS) para sugerir hora y lugar.
+2. Se redibuja en WebP, 1.600 px de lado mayor. Redibujar elimina el EXIF, GPS incluido.
+3. Si el navegador no sabe crear WebP, se usa JPEG. **Hay que probarlo en un iPhone real.**
+4. La original queda en la galería del celular. La app no la guarda.
+
+## Seguridad
+
+- RLS en todas las tablas y en el bucket de fotos, con pruebas que intentan leer y escribir datos ajenos.
+- El bucket es privado. Las fotos se piden con la sesión del usuario.
+- La clave `anon` de Supabase es pública por diseño. La `service_role` nunca entra al front ni al repo.
+- El repo es público: sin spots reales, fotos ni datos personales.
+
+## Costos y límites
+
+| Servicio | Límite gratis | Qué pasa si se llega |
+|---|---|---|
+| [Supabase](https://supabase.com/pricing.md) | 500 MB base, 1 GB archivos, 5 GB de tráfico, 2 proyectos, **sin respaldos** | Las fotos dejan de subir y quedan en el celular |
+| [Pausa de Supabase](https://supabase.com/docs/guides/platform/free-project-pausing.md) | Tras una semana con poca actividad | La app sigue. Se reactiva a mano, hasta 1 año después |
+| [Vercel Hobby](https://vercel.com/docs/plans/hobby.md) | 100 GB al mes, uso no comercial | Sobra |
+| [Open-Meteo](https://open-meteo.com/en/terms) | 10.000 llamadas al día, no comercial | Sobra |
+| [OpenFreeMap](https://openfreemap.org/tos/) | Sin garantía de servicio. Zonas de hasta 3.000 tiles y 50 MB | El GPS y los pines siguen, sin mapa de fondo |
+
+Como el plan gratis no respalda, exportar todo a un archivo entra en la Fase 1.
+
+## Riesgos
+
+| Riesgo | Qué hacemos |
+|---|---|
+| El motor de sync es nuestro y puede perder datos | Es lo más probado del proyecto: pruebas de corte a mitad de envío, reintento y edición durante el envío. Plan B: RxDB |
+| iPhone borra datos locales | Instalar, almacenamiento persistente, contador de pendientes y exportación |
+| Una norma cargada con error | Fuente y fecha visibles, revisión humana antes de activar, y la app nunca dice "es legal" |
+| Un amigo deja de compartir un spot y queda copia en el otro celular | Se resuelve en la Fase 4 comparando la lista completa de lo compartido. Quien ya vio el punto pudo anotarlo |
