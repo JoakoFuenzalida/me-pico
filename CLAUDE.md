@@ -58,8 +58,11 @@ Node 22.13 o superior y pnpm (la versión la fija `package.json`).
 |---|---|
 | `pnpm install` | Instala todo |
 | `pnpm check` | Tipos, lint y formato. Tiene que pasar antes de cada PR |
+| `pnpm test` | Pruebas unitarias. También tiene que pasar |
 | `pnpm format` | Corrige el formato |
 
 TypeScript queda en 6.0 mientras `typescript-eslint` no acepte la versión 7.
 
-Por venir, en las tareas 2, 3 y 19: `pnpm dev`, `pnpm test`, `pnpm test:e2e` (incluido sin conexión) y `pnpm test:db` (RLS contra Supabase local).
+GitHub Actions corre `check` y `test` en cada PR.
+
+Por venir, en las tareas 3 y 19: `pnpm dev`, `pnpm test:e2e` (incluido sin conexión) y `pnpm test:db` (RLS contra Supabase local).
