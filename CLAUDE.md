@@ -2,7 +2,7 @@
 
 PWA de pesca recreativa en Chile: bitácora de salidas, spots, equipo y álbum de especies. Funciona completa sin señal. Proyecto personal de Joako, para él y unos pocos amigos. No es comercial.
 
-**Estado:** plan de la Fase 1 aprobado por Joako el 30-12-2026. Todavía no hay código. Se parte por la tarea 1 de `docs/roadmap.md`.
+**Estado:** plan de la Fase 1 aprobado por Joako el 30-12-2026. Las tareas van en orden en `docs/roadmap.md`.
 
 ## Cómo trabajar
 
@@ -52,12 +52,14 @@ Spots reales, fotos, correos, ubicación de casa ni claves. Los datos de cada pe
 
 ## Comandos
 
-Todavía no existen. Se crean en las tareas 1, 2 y 19 y se documentan aquí. Nombres previstos:
+Node 22.13 o superior y pnpm (la versión la fija `package.json`).
 
-| Comando | Hará |
+| Comando | Hace |
 |---|---|
-| `pnpm dev` | App en local |
-| `pnpm check` | Tipos, lint y formato |
-| `pnpm test` | Unitarias |
-| `pnpm test:e2e` | Playwright, incluido sin conexión |
-| `pnpm test:db` | RLS contra Supabase local |
+| `pnpm install` | Instala todo |
+| `pnpm check` | Tipos, lint y formato. Tiene que pasar antes de cada PR |
+| `pnpm format` | Corrige el formato |
+
+TypeScript queda en 6.0 mientras `typescript-eslint` no acepte la versión 7.
+
+Por venir, en las tareas 2, 3 y 19: `pnpm dev`, `pnpm test`, `pnpm test:e2e` (incluido sin conexión) y `pnpm test:db` (RLS contra Supabase local).
