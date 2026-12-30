@@ -1,0 +1,3 @@
+pnpm-lock.yaml
+# Prettier rewrites table alignment in every doc edit, which makes diffs unreadable.
+*.md
