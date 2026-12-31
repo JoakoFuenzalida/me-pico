@@ -97,34 +97,26 @@ La idea original hablaba de olas a unos 5 km. Esa resolución es la del modelo e
 
 ### Primer catálogo
 
-Confianza alta en el nombre científico:
+Está en `packages/domain/src/species.ts`, con la fuente de cada nombre científico. Revisado el 31-12-2026, leyendo los documentos con un lector automático:
 
-| Especie | Nombre científico | |
-|---|---|---|
-| Trucha arcoíris | *Oncorhynchus mykiss* | capturada |
-| Trucha marrón | *Salmo trutta* | capturada |
-| Salmón coho | *Oncorhynchus kisutch* | capturada |
-| Bonito | *Sarda chiliensis* | capturada |
-| Jurel | *Trachurus murphyi* | capturada |
-| Carpa | *Cyprinus carpio* | capturada |
-| Corvina | *Cilus gilberti* | pendiente |
-| Vidriola | *Seriola lalandi* | pendiente |
-| Salmón chinook | *Oncorhynchus tshawytscha* | pendiente |
-| Trucha de arroyo | *Salvelinus fontinalis* | pendiente |
-| Rollizo | *Pinguipes chilensis* | pendiente |
-| Pejerrey argentino | *Odontesthes bonariensis* | en tus spots |
+| Fuente | Especies |
+|---|---|
+| [Peces litorales óseos de Chile continental](https://laderasur.com/wp-content/uploads/2025/12/2025-afiche-pecesoseos-web.pdf) (TNC, Oceanósfera y SECOS, 2024) | Bonito, jurel, cabinza, corvina, vidriola, caballa, rollizo |
+| Planilla de Sernapesca 2026-2027 | Truchas, pejerrey argentino, lenguado (*Paralichthys sp.*) |
+| [Catálogo de especies exóticas en Chile](https://lib2.udec.cl/wp-content/uploads/2017/12/Cata%CC%81logo-EEI-Interior.pdf) (PNUD, 2017) | Carpa, salmón coho, salmón chinook. Trae solo nombres científicos |
+| [Tabla de Subpesca, 29-05-2025](https://www.subpesca.cl/portal/616/articles-125905_documento.pdf) | Cojinoba, a nivel de género |
 
-Hay que definirlas, porque el nombre común puede ser más de una especie o no lo tengo confirmado:
+Sernapesca llama "trucha café" a la trucha marrón. En la app queda el nombre que usa Joako.
+
+Falta que Joako las defina. Mientras tanto van con el nombre común:
 
 | Especie | Duda |
 |---|---|
-| Lenguado | *Paralichthys adspersus* o *P. microps*. Propongo partir con "Lenguado" a nivel de género |
-| Sierrilla | Supongo que es la sierra chica, *Thyrsites atun* |
-| Pejerrey chileno | Varias especies de *Basilichthys*, y de eso depende la norma |
-| Cabinza | Creo que *Isacia conceptionis* |
-| Caballa | Creo que *Scomber japonicus* |
-| Cojinoba | Varias especies de *Seriolella* |
-| Cabrilla | El nombre se usa para más de una especie |
+| Sierrilla | Supongo que es la sierra chica, *Thyrsites atun*. No encontré una fuente que use ese nombre |
+| Pejerrey chileno | Varias especies de *Basilichthys* y *Odontesthes*, de río o de mar, y de eso depende la norma |
+| Lenguado | *Paralichthys adspersus* o *P. microps*. Va como género |
+| Cojinoba | *Seriolella violacea* (del norte), *S. caerulea* (del sur) o *S. punctata* (moteada). Va como género |
+| Cabrilla | *Paralabrax humeralis* (cabrilla común) o *Sebastes oculatus* (cabrilla o chancharro) |
 
 ## Normas
 
