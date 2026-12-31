@@ -55,7 +55,7 @@ Versiones publicadas en npm al 30-12-2026. Se fijan en el lockfile al crear el r
 | PWA | vite-plugin-pwa 2 (Workbox) | Precarga la app completa |
 | Datos locales | Dexie 4 + dexie-react-hooks | Las pantallas se actualizan solas al cambiar la base |
 | Formularios | Zod | Un solo esquema valida formulario, importación y datos bajados |
-| Mapa | MapLibre GL 6 | |
+| Mapa | MapLibre GL 6 con OpenFreeMap | Se carga solo al abrir un mapa. `VITE_MAP_STYLE_URL` cambia el proveedor |
 | Estilos | Tailwind 4 | |
 | Nube | Supabase (Postgres, PostGIS, Auth, Storage) | |
 | Pruebas | Vitest, Playwright, pgTAP | Lógica, flujos sin conexión, RLS |

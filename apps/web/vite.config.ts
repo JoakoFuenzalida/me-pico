@@ -30,7 +30,12 @@ export default defineConfig({
           },
         ],
       },
-      workbox: { globPatterns: ["**/*.{js,css,html,svg,png,woff2}"] },
+      workbox: {
+        globPatterns: ["**/*.{js,mjs,css,html,svg,png,woff2}"],
+        // The first visit already works offline, without reopening the app: the
+        // map is a separate file, asked for later.
+        clientsClaim: true,
+      },
     }),
   ],
 });

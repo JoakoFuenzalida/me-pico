@@ -1,5 +1,10 @@
 import type { Draft, Row, SpotKind } from "@me-pico/domain";
+import { useLiveQuery } from "dexie-react-hooks";
+import { useRef, useState } from "react";
 import { Choices } from "../Choices";
+import { db } from "../db";
+import { listSpots } from "../db/spots";
+import { PointPicker } from "../map";
 import { texts } from "../texts";
 import { useGps } from "./useGps";
 
@@ -32,7 +37,7 @@ export function SpotFields({
 }) {
   return (
     <>
-      <GpsField point={point} onPoint={onPoint} />
+      <PointField point={point} onPoint={onPoint} />
       <label className="block font-bold">
         {texts.spots.name}
         <input
@@ -54,49 +59,110 @@ export function SpotFields({
   );
 }
 
-function GpsField({
+/** Where it is: with the GPS out there, or by hand from home. */
+function PointField({
   point,
   onPoint,
 }: {
   point: Point | null;
   onPoint: (point: Point) => void;
 }) {
-  const { state, start } = useGps((fix) => {
+  const [mapOpen, setMapOpen] = useState(false);
+  const { state, start, cancel } = useGps((fix) => {
     onPoint({ ...fix, source: "gps" });
   });
+  const status = useRef<HTMLDivElement>(null);
   const searching = state === "searching";
-  const accuracy = point?.accuracy_m ?? null;
 
   return (
-    <div>
-      <div role="status">
+    <div className="space-y-3">
+      <div ref={status} role="status" className="space-y-2 empty:hidden">
         {point && (
-          <p className="mb-2">
+          <p>
             <span className="block text-xl font-bold">
               {texts.spots.marked}
             </span>
-            {accuracy !== null && texts.spots.accuracy(number.format(accuracy))}
+            {howItIsKnown(point)}
           </p>
         )}
         {searching && (
-          <p className="mb-2">
-            {point ? texts.spots.improving : texts.spots.searching}
-          </p>
+          <p>{point ? texts.spots.improving : texts.spots.searching}</p>
         )}
-        {!searching && accuracy !== null && accuracy > IMPRECISE_M && (
-          <p className="mb-2">{texts.spots.imprecise}</p>
+        {!searching && (point?.accuracy_m ?? 0) > IMPRECISE_M && (
+          <p>{texts.spots.imprecise}</p>
         )}
       </div>
       {(state === "denied" || state === "unavailable") && (
-        <p role="alert" className="mb-2 rounded-xl border-2 border-float p-4">
+        <p role="alert" className="rounded-xl border-2 border-float p-4">
           {texts.spots[state]}
         </p>
       )}
       {!searching && (
-        <button type="button" className="btn-outline w-full" onClick={start}>
-          {point ? texts.spots.locateAgain : texts.spots.locate}
+        <button
+          type="button"
+          className="btn-outline w-full"
+          onClick={() => {
+            setMapOpen(false);
+            start();
+          }}
+        >
+          {point?.source === "gps"
+            ? texts.spots.locateAgain
+            : texts.spots.locate}
         </button>
+      )}
+      <button
+        type="button"
+        aria-expanded={mapOpen}
+        className="btn-outline w-full"
+        onClick={() => {
+          setMapOpen(!mapOpen);
+        }}
+      >
+        {mapOpen
+          ? texts.spots.closeMap
+          : point
+            ? texts.spots.moveOnMap
+            : texts.spots.onMap}
+      </button>
+      {mapOpen && (
+        <PickerNearSpots
+          point={point}
+          onPick={(place) => {
+            cancel();
+            onPoint({ ...place, source: "pin", accuracy_m: null });
+            setMapOpen(false);
+            // The map was tall: without it, the page would end up further down.
+            requestAnimationFrame(() => {
+              status.current?.scrollIntoView({ block: "center" });
+            });
+          }}
+        />
       )}
     </div>
   );
+}
+
+function howItIsKnown({ source, accuracy_m }: Point): string | null {
+  if (source === "pin") return texts.spots.byHand;
+  if (accuracy_m === null) return null;
+  return texts.spots.accuracy(number.format(accuracy_m));
+}
+
+/** Opens around the last spot saved, which is usually in the same area. */
+function PickerNearSpots({
+  point,
+  onPick,
+}: {
+  point: Point | null;
+  onPick: (place: { lat: number; lng: number }) => void;
+}) {
+  const spots = useLiveQuery(() => listSpots(db));
+  if (!spots) return null;
+  const last = spots.reduce<Row<"spots"> | null>(
+    (latest, spot) =>
+      latest && latest.created_at > spot.created_at ? latest : spot,
+    null,
+  );
+  return <PointPicker start={point} near={last} onPick={onPick} />;
 }

@@ -53,3 +53,9 @@
 @utility btn-outline {
   @apply inline-flex min-h-13 items-center justify-center rounded-xl border-2 border-deep px-4 font-bold;
 }
+
+/* The map's own buttons, big enough for wet hands. */
+.maplibregl-map .maplibregl-ctrl-group button {
+  width: 52px;
+  height: 52px;
+}

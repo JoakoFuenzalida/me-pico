@@ -2,6 +2,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { Link } from "react-router";
 import { db } from "../db";
 import { listSpots } from "../db/spots";
+import { SpotMap } from "../map";
 import { Screen } from "../Screen";
 import { texts } from "../texts";
 
@@ -19,6 +20,11 @@ export function SpotList() {
         {texts.spots.add}
       </Link>
       <p className="mt-3">{texts.spots.privacy}</p>
+      {spots && spots.length > 0 && (
+        <div className="mt-6">
+          <SpotMap spots={spots} />
+        </div>
+      )}
       <ul className="mt-4 divide-y-2 divide-mist">
         {spots?.map((spot) => (
           <li key={spot.id}>
