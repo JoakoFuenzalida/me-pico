@@ -67,3 +67,36 @@ test("keeps lines and leaders apart, and each kind of gear", async ({
     "Jig, 20 g, azul",
   );
 });
+
+test("puts a setup together and changes it", async ({ page }) => {
+  const save = page.getByRole("button", { name: "Guardar" });
+  await page.goto("/equipo");
+  // Without pieces there is nothing to put together.
+  await expect(page.getByRole("link", { name: "Agregar caña" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Armar combo" })).toBeHidden();
+
+  for (const [kind, name] of [
+    ["canas", "Caña inventada"],
+    ["carretes", "Carrete inventado"],
+  ] as const) {
+    await page.goto(`/equipo/${kind}/nuevo`);
+    await page.getByLabel("Nombre").fill(name);
+    await save.click();
+    await expect(page.getByRole("heading", { name: "Equipo" })).toBeVisible();
+  }
+
+  await page.getByRole("link", { name: "Armar combo" }).click();
+  await page.getByLabel("Nombre").fill("Playa");
+  await page
+    .getByRole("combobox", { name: "Caña" })
+    .selectOption("Caña inventada");
+  await save.click();
+  const setups = page.getByRole("region", { name: "Combos" });
+  await setups.getByRole("link", { name: /Playa/ }).click();
+  await page
+    .getByRole("combobox", { name: "Carrete" })
+    .selectOption("Carrete inventado");
+  await save.click();
+  await expect(setups).toContainText("Caña inventada, Carrete inventado");
+  await expect(setups.getByRole("listitem")).toHaveCount(1);
+});
