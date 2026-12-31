@@ -8,21 +8,28 @@
   },
   "scripts": {
     "check": "pnpm typecheck && pnpm lint && pnpm format:check",
-    "typecheck": "pnpm -r typecheck",
+    "typecheck": "pnpm -r typecheck && tsc -p supabase",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
     "dev": "pnpm --filter @me-pico/web dev",
     "build": "pnpm --filter @me-pico/web build",
-    "test:e2e": "pnpm --filter @me-pico/web test:e2e"
+    "test:e2e": "pnpm --filter @me-pico/web test:e2e",
+    "db:start": "supabase start -x imgproxy,postgres-meta",
+    "db:stop": "supabase stop --no-backup",
+    "db:reset": "supabase db reset",
+    "test:db": "vitest run --config supabase/vitest.config.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@supabase/supabase-js": "^2.121.0",
+    "@types/node": "^22.20.8",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "prettier": "^3.10.3",
     "prettier-plugin-tailwindcss": "^0.8.1",
+    "supabase": "^3.8.0",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.79.0",
     "vitest": "^5.1.2"
