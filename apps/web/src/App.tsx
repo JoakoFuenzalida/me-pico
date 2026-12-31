@@ -14,6 +14,7 @@ import { EditTrip, NewTrip } from "./trips/TripForm";
 import { TripList } from "./trips/TripList";
 import { TripPage } from "./trips/TripPage";
 import { EditSpot, NewSpot } from "./spots/SpotForm";
+import { MapZones } from "./spots/MapZones";
 import { SpotList } from "./spots/SpotList";
 import { SpotPage } from "./spots/SpotPage";
 import { UpdatePrompt } from "./UpdatePrompt";
@@ -43,6 +44,7 @@ export function App() {
         <Route path="/salidas/:tripId/capturas/:id" element={<EditCatch />} />
         <Route path="/spots" element={<SpotList />} />
         <Route path="/spots/nuevo" element={<NewSpot />} />
+        <Route path="/spots/mapa" element={<MapZones />} />
         <Route path="/spots/:id" element={<SpotPage />} />
         <Route path="/spots/:id/editar" element={<EditSpot />} />
         <Route path="/equipo" element={<GearList />} />

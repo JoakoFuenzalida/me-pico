@@ -1,4 +1,4 @@
-import type { Row, TableName } from "@me-pico/domain";
+import type { Bounds, Row, TableName } from "@me-pico/domain";
 import { Dexie, type EntityTable, type Table } from "dexie";
 
 /** "This row changed": what is left to upload. The row itself is read when sending. */
@@ -31,12 +31,30 @@ export interface Account {
   synced_at?: string;
 }
 
+/** An area of the map kept to see it without signal. Only in this phone. */
+export interface MapZone {
+  id: string;
+  name: string;
+  bounds: Bounds;
+  bytes: number;
+  saved_at: string;
+}
+
+/** A piece of the map, as the provider sent it. Two zones can share it. */
+export interface MapFile {
+  key: string;
+  zones: string[];
+  data: ArrayBuffer;
+}
+
 export type LocalDatabase = Dexie & {
   [T in TableName]: EntityTable<Row<T>, "id">;
 } & {
   pending: Table<PendingMark, [TableName, string]>;
   photo_files: Table<PhotoFile, string>;
   account: Table<Account, string>;
+  map_zones: Table<MapZone, string>;
+  map_files: Table<MapFile, string>;
 };
 
 export function openDatabase(name = "me-pico"): LocalDatabase {
@@ -56,5 +74,6 @@ export function openDatabase(name = "me-pico"): LocalDatabase {
   });
   db.version(2).stores({ photo_files: "id" });
   db.version(3).stores({ account: "id" });
+  db.version(4).stores({ map_zones: "id", map_files: "key, *zones" });
   return db;
 }

@@ -25,6 +25,10 @@ export function longDay(instant: string): string {
   return fullDate.format(new Date(instant));
 }
 
+export function shortDay(instant: string): string {
+  return shortDate.format(new Date(instant));
+}
+
 export function dayAndTime(instant: Date): string {
   return `${shortDate.format(instant)}, ${chileanTime(instant)}`;
 }

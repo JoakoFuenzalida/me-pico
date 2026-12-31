@@ -1,6 +1,7 @@
 import type { Map } from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
 import { texts } from "../texts";
+import { CHILE } from "./config";
 import { createMap } from "./createMap";
 import { PinIcon } from "./PinIcon";
 
@@ -11,7 +12,6 @@ export interface Place {
 
 /** Farther out, a finger's width is hundreds of meters. */
 const MIN_ZOOM = 13;
-const CHILE = { center: [-71.5, -35.5] as [number, number], zoom: 3.5 };
 
 /** The map moves under a fixed pin, so the finger never covers the point. */
 export default function PointPicker({

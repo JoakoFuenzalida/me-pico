@@ -1,4 +1,5 @@
 import {
+  addProtocol,
   Map,
   NavigationControl,
   setWorkerUrl,
@@ -7,10 +8,20 @@ import {
 } from "maplibre-gl";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import "maplibre-gl/dist/maplibre-gl.css";
+import { db } from "../db";
 import { texts } from "../texts";
-import { MAP_STYLE_URL } from "./config";
+import { loadFile, loadStyle, PROTOCOL } from "./savedMap";
 
 setWorkerUrl(workerUrl);
+addProtocol(PROTOCOL, async ({ url, type }, { signal }) => {
+  const data = await loadFile(db, url, signal);
+  return {
+    data:
+      type === "json"
+        ? (JSON.parse(new TextDecoder().decode(data)) as object)
+        : data,
+  };
+});
 
 /** Pins and gestures work on it, so a missing background never blocks anything. */
 const BLANK: StyleSpecification = { version: 8, sources: {}, layers: [] };
@@ -49,8 +60,6 @@ export function createMap(
 }
 
 async function loadBackground(map: Map, signal: AbortSignal): Promise<void> {
-  const response = await fetch(MAP_STYLE_URL, { signal });
-  if (!response.ok) throw new Error(`Map style: ${response.status.toString()}`);
-  const style = (await response.json()) as StyleSpecification;
+  const style = await loadStyle(db, signal);
   if (!signal.aborted) map.setStyle(style);
 }

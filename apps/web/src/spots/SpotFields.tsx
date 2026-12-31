@@ -3,7 +3,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { useRef, useState } from "react";
 import { Choices } from "../Choices";
 import { db } from "../db";
-import { listSpots } from "../db/spots";
+import { latestSpot, listSpots } from "../db/spots";
 import { PointPicker } from "../map";
 import { texts } from "../texts";
 import { useGps } from "./useGps";
@@ -149,7 +149,6 @@ function howItIsKnown({ source, accuracy_m }: Point): string | null {
   return texts.spots.accuracy(number.format(accuracy_m));
 }
 
-/** Opens around the last spot saved, which is usually in the same area. */
 function PickerNearSpots({
   point,
   onPick,
@@ -159,10 +158,5 @@ function PickerNearSpots({
 }) {
   const spots = useLiveQuery(() => listSpots(db));
   if (!spots) return null;
-  const last = spots.reduce<Row<"spots"> | null>(
-    (latest, spot) =>
-      latest && latest.created_at > spot.created_at ? latest : spot,
-    null,
-  );
-  return <PointPicker start={point} near={last} onPick={onPick} />;
+  return <PointPicker start={point} near={latestSpot(spots)} onPick={onPick} />;
 }
