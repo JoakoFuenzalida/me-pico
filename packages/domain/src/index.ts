@@ -22,3 +22,4 @@ export {
   type TableName,
 } from "./records";
 export { speciesCatalog, type Species, type Water } from "./species";
+export { countResults, type Results } from "./results";

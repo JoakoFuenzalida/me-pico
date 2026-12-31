@@ -33,11 +33,13 @@ export interface TripWithCatches {
   spot: Row<"spots"> | undefined;
 }
 
-/** Latest trips first, each with its catches in order. */
+/** Latest trips first, each with its catches in order. All of them, or those of one spot. */
 export async function listTripsWithCatches(
   db: LocalDatabase,
+  spotId?: string,
 ): Promise<Omit<TripWithCatches, "photos">[]> {
-  const trips = await listTrips(db);
+  const all = await listTrips(db);
+  const trips = spotId ? all.filter((trip) => trip.spot_id === spotId) : all;
   return Promise.all(
     trips.map(async (trip) => ({
       trip,

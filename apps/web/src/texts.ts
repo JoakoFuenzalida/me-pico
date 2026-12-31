@@ -1,3 +1,5 @@
+import type { Results } from "@me-pico/domain";
+
 /** Every interface text lives here, so a second language is one more file. */
 export const texts = {
   appName: "Me Picó",
@@ -164,9 +166,21 @@ export const texts = {
       "La app no tiene permiso para ver tu ubicación. Actívalo en los permisos del sitio y vuelve a intentar.",
     unavailable:
       "No se pudo obtener tu ubicación. Revisa que el GPS esté prendido y vuelve a intentar.",
+    trips: "Salidas aquí",
+    noTrips:
+      "Aún no registras salidas aquí. Van a aparecer las que tengan este lugar.",
+    results: ({ trips, withBite, withCatch }: Results) =>
+      `${trips === 1 ? "1 salida" : `${trips.toString()} salidas`}: ${withBite.toString()} con pique y ${withCatch.toString()} con captura.`,
+    where: "En el mapa",
+    photos: "Fotos",
+    addPhoto: "Agregar foto del spot",
+    photoOf: (position: number, name: string) =>
+      `Foto ${position.toString()} de ${name}`,
+    deletePhoto: "Borrar foto",
+    confirmDeletePhoto: "¿Borrar esta foto?",
     delete: "Borrar spot",
     confirmDelete:
-      "¿Borrar este spot de tu lista? Las salidas que hiciste ahí conservan su nombre.",
+      "¿Borrar este spot de tu lista? Las salidas que hiciste ahí conservan su nombre. Sus fotos se borran.",
   },
   gear: {
     empty:
