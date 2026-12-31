@@ -3,11 +3,8 @@ import type { LocalDatabase } from "./database";
 import { deletePhotos, setPhoto, type NewPhoto } from "./photos";
 import { create, remove, update } from "./write";
 
-/** What the catch form fills in. Gear comes later. */
-export type CatchFields = Omit<
-  Draft<"catches">,
-  "trip_id" | "setup_id" | "lure_id" | "rig_weight_g"
->;
+/** What the catch form fills in. */
+export type CatchFields = Omit<Draft<"catches">, "trip_id">;
 
 /** In the order they were caught. */
 export async function listCatches(
@@ -37,9 +34,6 @@ export function createCatch(
     const fish = await create(db, "catches", {
       ...fields,
       trip_id: tripId,
-      setup_id: null,
-      lure_id: null,
-      rig_weight_g: null,
     });
     if (photo) await setPhoto(db, fish.id, photo);
     return fish;

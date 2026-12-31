@@ -22,7 +22,7 @@ export async function listSetups(db: LocalDatabase): Promise<SetupWithGear[]> {
   return Promise.all(setups.map((setup) => withGear(db, setup)));
 }
 
-async function withGear(
+export async function withGear(
   db: LocalDatabase,
   setup: Row<"setups">,
 ): Promise<SetupWithGear> {

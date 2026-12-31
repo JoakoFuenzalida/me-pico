@@ -7,13 +7,20 @@ import {
 } from "@me-pico/domain";
 import type { LocalDatabase } from "./database";
 import { deleteCatch, listCatches } from "./catches";
+import { usedGear, type UsedGear } from "./gearUse";
 import { photosByCatch } from "./photos";
 import { create, remove, update } from "./write";
 
 /** What the trip form fills in. The code comes from the day. */
 export type TripFields = Pick<
   Draft<"trips">,
-  "spot_id" | "started_at" | "ended_at" | "technique" | "had_bite" | "notes"
+  | "spot_id"
+  | "setup_id"
+  | "started_at"
+  | "ended_at"
+  | "technique"
+  | "had_bite"
+  | "notes"
 >;
 
 export function listTrips(db: LocalDatabase): Promise<Row<"trips">[]> {
@@ -24,20 +31,24 @@ export function listTrips(db: LocalDatabase): Promise<Row<"trips">[]> {
     .toArray();
 }
 
-export interface TripWithCatches {
+export interface TripSummary {
   trip: Row<"trips">;
   catches: Row<"catches">[];
-  /** By the id of their catch. */
-  photos: Map<string, Row<"photos">>;
   /** Even if it was deleted later: the trip still happened there. */
   spot: Row<"spots"> | undefined;
+}
+
+export interface TripWithCatches extends TripSummary {
+  /** By the id of their catch. */
+  photos: Map<string, Row<"photos">>;
+  gear: UsedGear;
 }
 
 /** Latest trips first, each with its catches in order. All of them, or those of one spot. */
 export async function listTripsWithCatches(
   db: LocalDatabase,
   spotId?: string,
-): Promise<Omit<TripWithCatches, "photos">[]> {
+): Promise<TripSummary[]> {
   const all = await listTrips(db);
   const trips = spotId ? all.filter((trip) => trip.spot_id === spotId) : all;
   return Promise.all(
@@ -60,7 +71,13 @@ export async function findTripWithCatches(
     db,
     catches.map((fish) => fish.id),
   );
-  return { trip, catches, photos, spot: await spotOf(db, trip) };
+  return {
+    trip,
+    catches,
+    photos,
+    spot: await spotOf(db, trip),
+    gear: await usedGear(db, [trip, ...catches]),
+  };
 }
 
 function spotOf(db: LocalDatabase, trip: Row<"trips">) {
@@ -84,7 +101,6 @@ export function createTrip(
     create(db, "trips", {
       ...(await withSpot(db, fields, newSpot)),
       code: await nextCode(db, fields.started_at),
-      setup_id: null,
     }),
   );
 }
@@ -99,7 +115,10 @@ async function withSpot(
   return { ...fields, spot_id: (await create(db, "spots", newSpot)).id };
 }
 
-/** Catches move along when the trip changes day, and they imply there was a bite. */
+/**
+ * Catches move along when the trip changes day, and they imply there was a bite.
+ * Those made with the trip's setup follow it when it is corrected.
+ */
 export function updateTrip(
   db: LocalDatabase,
   id: string,
@@ -116,13 +135,15 @@ export function updateTrip(
       const to = new Date(fields.started_at);
       const sameDay = chileanDay(from) === chileanDay(to);
       const catches = await listCatches(db, id);
-      if (!sameDay) {
-        for (const fish of catches) {
-          const caught_at = moveWithTrip(new Date(fish.caught_at), from, to);
-          await update(db, "catches", fish.id, {
-            caught_at: caught_at.toISOString(),
-          });
-        }
+      const sameSetup = before.setup_id === fields.setup_id;
+      for (const fish of catches) {
+        const caught_at = moveWithTrip(new Date(fish.caught_at), from, to);
+        const follows = !sameSetup && fish.setup_id === before.setup_id;
+        if (sameDay && !follows) continue;
+        await update(db, "catches", fish.id, {
+          ...(!sameDay && { caught_at: caught_at.toISOString() }),
+          ...(follows && { setup_id: fields.setup_id }),
+        });
       }
       return update(db, "trips", id, {
         ...(await withSpot(db, fields, newSpot)),

@@ -21,18 +21,28 @@ import { Screen } from "../Screen";
 import { keepStorage } from "../storage";
 import { texts } from "../texts";
 import { Choices } from "../Choices";
-import { DeleteButton, readForm, SaveFailed, yesNo } from "../form";
+import { DeleteButton, PickField, readForm, SaveFailed, yesNo } from "../form";
 
 import { SpotFields, readSpot, type Point } from "../spots/SpotFields";
+import { gearChoices } from "../db/gearUse";
+import type { SetupWithGear } from "../db/setups";
 import { listSpots } from "../db/spots";
 
 const OTHER = "other";
 const NEW_SPOT = "new";
 
 export function NewTrip() {
+  const choices = useLiveQuery(() => gearChoices(db));
+  if (!choices) return null;
   return (
     <Screen title={texts.trip.newTitle}>
-      <TripForm save={(fields, newSpot) => createTrip(db, fields, newSpot)} />
+      <TripForm
+        setups={choices.setups}
+        setup={choices.setups.find(
+          ({ setup }) => setup.id === choices.last.setup_id,
+        )}
+        save={(fields, newSpot) => createTrip(db, fields, newSpot)}
+      />
     </Screen>
   );
 }
@@ -42,13 +52,17 @@ export function EditTrip() {
   const navigate = useNavigate();
   const found = useLiveQuery(() => findTripWithCatches(db, id), [id]);
 
-  if (found === undefined) return null;
+  const choices = useLiveQuery(() => gearChoices(db));
+
+  if (found === undefined || !choices) return null;
   if (found === null) return <NotFound />;
   return (
     <Screen title={texts.trip.edit}>
       <TripForm
         trip={found.trip}
         spot={found.spot}
+        setups={choices.setups}
+        setup={found.gear.setups.get(found.trip.setup_id ?? "")}
         hasCatches={found.catches.length > 0}
         save={(fields, newSpot) => updateTrip(db, id, fields, newSpot)}
       />
@@ -67,11 +81,16 @@ export function EditTrip() {
 function TripForm({
   trip,
   spot,
+  setups,
+  setup,
   hasCatches = false,
   save,
 }: {
   trip?: Row<"trips">;
   spot?: Row<"spots"> | undefined;
+  setups: SetupWithGear[];
+  /** The one it starts with. */
+  setup: SetupWithGear | undefined;
   hasCatches?: boolean;
   save: (
     fields: TripFields,
@@ -102,6 +121,7 @@ function TripForm({
       saved = await save(
         {
           spot_id: place && place !== NEW_SPOT ? place : null,
+          setup_id: value("setup") || null,
           ...tripTimes(value("day"), value("start"), value("end") || null),
           technique: technique === OTHER ? value("otherTechnique") : technique,
           had_bite: hasCatches || hadBite === "yes",
@@ -211,6 +231,16 @@ function TripForm({
           />
         </label>
       )}
+      <div>
+        <PickField
+          label={texts.trip.setup}
+          name="setup"
+          items={setups.map((found) => found.setup)}
+          current={setup?.setup}
+          empty={texts.trip.noSetup}
+        />
+        {hasCatches && <p className="mt-2 text-base">{texts.trip.setupHint}</p>}
+      </div>
       <div>
         <label className="block font-bold">
           {texts.trip.notes}

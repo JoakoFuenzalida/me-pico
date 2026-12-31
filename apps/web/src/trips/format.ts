@@ -5,6 +5,8 @@ import {
   type MeasureSource,
   type Row,
 } from "@me-pico/domain";
+import type { UsedGear } from "../db/gearUse";
+import { describeLure, describeSetup } from "../gear/format";
 import { texts } from "../texts";
 
 const number = new Intl.NumberFormat("es-CL");
@@ -75,15 +77,18 @@ export function fichaValues(
   fish: Row<"catches"> | null,
   photo: Row<"photos"> | undefined,
   spot: Row<"spots"> | undefined,
+  gear: UsedGear,
 ): Partial<Record<FichaField, string>> {
   const when = fish?.caught_at ?? trip.started_at;
+  const setup = gear.setups.get((fish ?? trip).setup_id ?? "");
+  const lure = gear.lures.get(fish?.lure_id ?? "");
   return {
     code: trip.code,
     when: dayAndTime(new Date(when)),
     place: spot?.name ?? "",
     caught: yesOrNo(fish !== null),
-    setup: "",
-    lure: "",
+    setup: setup ? describeSetup(setup) : "",
+    lure: lure ? lureUsed(lure, fish?.rig_weight_g ?? null) : "",
     notes: (fish ?? trip).notes,
     ...(fish && {
       species: catchName(fish),
@@ -92,4 +97,12 @@ export function fichaValues(
       photo: photo?.original_name ?? "",
     }),
   };
+}
+
+/** "Jig azul: Jig, 20 g, azul", and the total when it was cast with something else. */
+function lureUsed(lure: Row<"gear_lures">, rig_weight_g: number | null) {
+  const total =
+    rig_weight_g && texts.catches.rigTotal(number.format(rig_weight_g));
+  const details = [describeLure(lure), total].filter(Boolean).join(", ");
+  return details ? `${lure.name}: ${details}` : lure.name;
 }

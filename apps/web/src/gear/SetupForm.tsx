@@ -1,9 +1,8 @@
-import type { Row } from "@me-pico/domain";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useState, type SubmitEvent } from "react";
 import { useNavigate, useParams } from "react-router";
 import { db } from "../db";
-import { listGear, type GearTable } from "../db/gear";
+import { listGear } from "../db/gear";
 import {
   archiveSetup,
   findSetup,
@@ -12,7 +11,7 @@ import {
   type SetupWithGear,
 } from "../db/setups";
 import { create, remove, update } from "../db/write";
-import { DeleteButton, readForm, SaveFailed } from "../form";
+import { DeleteButton, PickField, readForm, SaveFailed } from "../form";
 import { NotFound } from "../NotFound";
 import { Screen } from "../Screen";
 import { keepStorage } from "../storage";
@@ -155,25 +154,29 @@ function SetupForm({
           {texts.setups.nameHint}
         </p>
       </div>
-      <PieceField
+      <PickField
+        empty={texts.setups.noPiece}
         label={texts.setups.rod}
         name="rod"
         items={pieces.rods}
         current={found?.rod}
       />
-      <PieceField
+      <PickField
+        empty={texts.setups.noPiece}
         label={texts.setups.reel}
         name="reel"
         items={pieces.reels}
         current={found?.reel}
       />
-      <PieceField
+      <PickField
+        empty={texts.setups.noPiece}
         label={texts.setups.line}
         name="line"
         items={pieces.lines}
         current={found?.line}
       />
-      <PieceField
+      <PickField
+        empty={texts.setups.noPiece}
         label={texts.setups.leader}
         name="leader"
         items={pieces.leaders}
@@ -184,38 +187,5 @@ function SetupForm({
         {texts.form.save}
       </button>
     </form>
-  );
-}
-
-function PieceField({
-  label,
-  name,
-  items,
-  current,
-}: {
-  label: string;
-  name: string;
-  items: Row<GearTable>[];
-  current: Row<GearTable> | undefined;
-}) {
-  // One deleted from the gear stays here: the setup still has it.
-  const isListed = !current || items.some(({ id }) => id === current.id);
-  const options = isListed ? items : [current, ...items];
-  return (
-    <label className="block font-bold">
-      {label}
-      <select
-        name={name}
-        defaultValue={current?.id ?? ""}
-        className="mt-1 field font-normal"
-      >
-        <option value="">{texts.setups.noPiece}</option>
-        {options.map((item) => (
-          <option key={item.id} value={item.id}>
-            {item.name}
-          </option>
-        ))}
-      </select>
-    </label>
   );
 }

@@ -26,6 +26,28 @@ export function checkWeight(
   };
 }
 
+type Lure = Pick<Row<"gear_lures">, "kind" | "weight_g">;
+
+/** Part of what flies: a jighead or a soft bait is never cast alone. */
+export function needsRigWeight({ kind, weight_g }: Lure): boolean {
+  const isPart = kind === null || kind === "jighead" || kind === "soft";
+  return isPart || weight_g === null;
+}
+
+/** The same check for a lure, with the total weight if someone wrote it down. */
+export function checkLure(
+  rod: Rod | undefined,
+  lure: Lure,
+  rig_weight_g: number | null,
+): WeightCheck {
+  const check = checkWeight(rod, rig_weight_g ?? lure.weight_g);
+  // A part alone can already be too much, but never proves the whole is fine.
+  const isPartial = rig_weight_g === null && needsRigWeight(lure);
+  return check.status === "ok" && isPartial
+    ? { status: "unknown", missing: "weight" }
+    : check;
+}
+
 export type DragMissing = "line" | "leader" | "line_kg" | "leader_kg";
 
 export type DragAdvice =

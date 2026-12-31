@@ -1,4 +1,5 @@
 import { FICHA_FIELDS, type Row } from "@me-pico/domain";
+import type { UsedGear } from "../db/gearUse";
 import { texts } from "../texts";
 import { fichaValues } from "./format";
 
@@ -8,13 +9,15 @@ export function Ficha({
   fish,
   photo,
   spot,
+  gear,
 }: {
   trip: Row<"trips">;
   fish: Row<"catches"> | null;
   photo?: Row<"photos"> | undefined;
   spot: Row<"spots"> | undefined;
+  gear: UsedGear;
 }) {
-  const values = fichaValues(trip, fish, photo, spot);
+  const values = fichaValues(trip, fish, photo, spot, gear);
   return (
     <dl className="space-y-3">
       {FICHA_FIELDS.map((field) => {
