@@ -17,6 +17,7 @@ import { NotFound } from "../NotFound";
 import { Screen } from "../Screen";
 import { keepStorage } from "../storage";
 import { texts } from "../texts";
+import { describeDrag } from "./format";
 
 export function NewSetup() {
   return (
@@ -58,6 +59,7 @@ export function EditSetup() {
       ) : (
         used && <p className="mb-6">{texts.setups.isUsed}</p>
       )}
+      <Drag found={found} />
       <SetupForm found={found} save={(fields) => updateSetup(db, id, fields)} />
       {used && !setup.archived_at && (
         <button
@@ -79,6 +81,17 @@ export function EditSetup() {
         />
       )}
     </Screen>
+  );
+}
+
+function Drag({ found }: { found: SetupWithGear }) {
+  const { kg, why } = describeDrag(found);
+  return (
+    <section className="mb-6 rounded-2xl bg-mist p-5">
+      <h2 className="font-bold">{texts.setups.drag}</h2>
+      {kg && <p className="text-3xl font-extrabold">{kg}</p>}
+      <p className="mt-1">{why}</p>
+    </section>
   );
 }
 

@@ -6,7 +6,7 @@ import { listGear } from "../db/gear";
 import { listSetups, type SetupWithGear } from "../db/setups";
 import { Screen } from "../Screen";
 import { texts } from "../texts";
-import { describeSetup } from "./format";
+import { describeDrag, describeSetup } from "./format";
 import { gearKinds } from "./kinds";
 
 async function listAll() {
@@ -63,6 +63,7 @@ function Setups({ setups }: { setups: SetupWithGear[] }) {
     to: `/equipo/combos/${found.setup.id}`,
     name: found.setup.name,
     details: describeSetup(found),
+    drag: describeDrag(found).kg,
   });
   const archived = setups.filter(({ setup }) => setup.archived_at !== null);
   const active = setups.filter(({ setup }) => setup.archived_at === null);
@@ -118,16 +119,26 @@ function Section({
 function Items({
   items,
 }: {
-  items: { to: string; name: string; details: string }[];
+  items: {
+    to: string;
+    name: string;
+    details: string;
+    drag?: string | null;
+  }[];
 }) {
   if (items.length === 0) return null;
   return (
     <ul className="divide-y-2 divide-mist">
-      {items.map(({ to, name, details }) => (
+      {items.map(({ to, name, details, drag }) => (
         <li key={to}>
           <Link to={to} className="block min-h-13 py-3">
             <span className="block text-xl font-bold">{name}</span>
             <span className="block first-letter:uppercase">{details}</span>
+            {drag && (
+              <span className="block">
+                {texts.setups.drag}: {drag}
+              </span>
+            )}
           </Link>
         </li>
       ))}

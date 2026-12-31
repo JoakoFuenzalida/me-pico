@@ -100,3 +100,40 @@ test("puts a setup together and changes it", async ({ page }) => {
   await expect(setups).toContainText("Caña inventada, Carrete inventado");
   await expect(setups.getByRole("listitem")).toHaveCount(1);
 });
+
+test("suggests a drag, or says what it needs", async ({ page }) => {
+  const save = page.getByRole("button", { name: "Guardar" });
+  for (const [kind, name, kg] of [
+    ["lineas", "Línea inventada", "4,5"],
+    ["lideres", "Líder inventado", ""],
+  ] as const) {
+    await page.goto(`/equipo/${kind}/nuevo`);
+    await page.getByLabel("Nombre").fill(name);
+    await page.getByLabel("Resistencia que dice el envase (kg)").fill(kg);
+    await save.click();
+    await expect(page.getByRole("heading", { name: "Equipo" })).toBeVisible();
+  }
+  await page.goto("/equipo/combos/nuevo");
+  await page.getByLabel("Nombre").fill("Muelle");
+  await page
+    .getByRole("combobox", { name: "Línea" })
+    .selectOption("Línea inventada");
+  await page
+    .getByRole("combobox", { name: "Líder" })
+    .selectOption("Líder inventado");
+  await save.click();
+  const setups = page.getByRole("region", { name: "Combos" });
+  await setups.getByRole("link", { name: /Muelle/ }).click();
+  await expect(
+    page.getByText("No puedo calcularlo. Falta la resistencia del líder."),
+  ).toBeVisible();
+
+  await page.getByRole("link", { name: "Equipo" }).click();
+  await page
+    .getByRole("region", { name: "Líderes" })
+    .getByRole("link", { name: /Líder inventado/ })
+    .click();
+  await page.getByLabel("Resistencia que tú le crees (kg)").fill("3");
+  await save.click();
+  await expect(setups).toContainText("Freno sugerido: 0,75 kg");
+});

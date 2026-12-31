@@ -290,6 +290,22 @@ export const texts = {
       "Ya saliste con este combo. Si le cambias una pieza, se guarda como uno nuevo y este queda archivado, para que tus salidas anteriores no cambien.",
     isArchived:
       "Está archivado: sigue en tus salidas anteriores, pero no aparece para elegirlo.",
+    drag: "Freno sugerido",
+    dragKg: (kg: string) => `${kg} kg`,
+    dragLimit: {
+      line: "Es el 25 % de lo que aguanta la línea, lo más débil del montaje.",
+      leader:
+        "Es el 25 % de lo que aguanta el líder, lo más débil del montaje.",
+      reel: "Es el freno máximo del carrete: el montaje aguantaría más.",
+    },
+    dragNoReel: "Falta el freno máximo del carrete para saber si llega.",
+    dragUnknown: (missing: string) => `No puedo calcularlo. Falta ${missing}.`,
+    dragMissing: {
+      line: "anotar la línea",
+      leader: "anotar el líder",
+      line_kg: "la resistencia de la línea",
+      leader_kg: "la resistencia del líder",
+    },
     archive: "Archivar combo",
     restore: "Volver a usarlo",
     archived: (count: string) => `Archivados (${count})`,
