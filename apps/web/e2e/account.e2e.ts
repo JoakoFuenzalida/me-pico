@@ -50,6 +50,7 @@ test("an expired session does not stop logging, and asks to sign in again", asyn
   await page.reload();
   await expect(page.getByText("sin pique")).toBeVisible();
 
+  await expect(page.getByRole("link", { name: /sesión venció/ })).toBeVisible();
   // The latest one answers first.
   await fakeCloud(page);
   await page.getByRole("link", { name: "Ajustes" }).click();

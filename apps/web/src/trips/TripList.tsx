@@ -1,6 +1,8 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { Link } from "react-router";
+import { CloudNotice } from "../account/CloudNotice";
 import { db } from "../db";
+import { tripsNotInCloud } from "../db/notInCloud";
 import { listTripsWithCatches, type TripSummary } from "../db/trips";
 import { useInstallState } from "../install";
 import { Screen } from "../Screen";
@@ -9,6 +11,7 @@ import { catchName, longDay, tripHours } from "./format";
 
 export function TripList() {
   const trips = useLiveQuery(() => listTripsWithCatches(db));
+  const notInCloud = useLiveQuery(() => tripsNotInCloud(db));
   const install = useInstallState();
 
   return (
@@ -25,11 +28,17 @@ export function TripList() {
         <ul className="mt-6 divide-y-2 divide-mist">
           {trips.map(({ trip, catches, spot }) => (
             <li key={trip.id}>
-              <TripItem trip={trip} catches={catches} spot={spot} />
+              <TripItem
+                trip={trip}
+                catches={catches}
+                spot={spot}
+                isNotInCloud={notInCloud?.has(trip.id)}
+              />
             </li>
           ))}
         </ul>
       )}
+      <CloudNotice />
       {install !== "installed" && (
         <Link to="/ajustes" className="mt-4 btn-plain w-full">
           {texts.trips.install}
@@ -44,7 +53,9 @@ export function TripItem({
   trip,
   catches,
   spot,
-}: Omit<TripSummary, "spot"> & Partial<TripSummary>) {
+  isNotInCloud,
+}: Omit<TripSummary, "spot"> &
+  Partial<TripSummary> & { isNotInCloud?: boolean | undefined }) {
   const bite = trip.had_bite ? texts.trips.bite : texts.trips.noBite;
   const details = [
     tripHours(trip),
@@ -65,6 +76,11 @@ export function TripItem({
         </span>
       )}
       {trip.notes && <span className="line-clamp-2">{trip.notes}</span>}
+      {isNotInCloud && (
+        <span className="block text-base italic">
+          {texts.account.notInCloud}
+        </span>
+      )}
     </Link>
   );
 }

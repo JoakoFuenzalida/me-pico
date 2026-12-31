@@ -3,21 +3,22 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { useEffect, useState } from "react";
 import { db } from "../db";
 import type { Account } from "../db/database";
+import { listNotInCloud, type NotInCloud } from "../db/notInCloud";
 import { DeleteButton, readForm } from "../form";
 import { texts } from "../texts";
 import {
-  countNotInCloud,
   isSessionExpired,
   signIn,
   signOut,
   type SignInProblem,
 } from "./account";
 import { cloud } from "./cloud";
+import { CloudStatus } from "./CloudStatus";
 
 export function AccountSection() {
   const state = useLiveQuery(async () => ({
     account: await db.account.toCollection().first(),
-    notInCloud: await countNotInCloud(db),
+    notInCloud: await listNotInCloud(db),
   }));
   if (!cloud || !state) return null;
 
@@ -47,14 +48,18 @@ function SignedIn({
 }: {
   cloud: SupabaseClient;
   account: Account;
-  notInCloud: number;
+  notInCloud: NotInCloud[];
 }) {
   const [isExpired, setIsExpired] = useSessionExpired(cloud);
 
   return (
     <>
       <p className="break-words">{texts.account.signedInAs(account.email)}</p>
-      <p className="mt-2">{texts.account.backup}</p>
+      <CloudStatus
+        notInCloud={notInCloud}
+        syncedAt={account.synced_at}
+        canSync={!isExpired}
+      />
       {isExpired && (
         <div className="mt-4">
           <p className="mb-4 font-bold">{texts.account.expired}</p>
@@ -70,8 +75,8 @@ function SignedIn({
       <DeleteButton
         label={texts.account.signOut}
         question={
-          notInCloud > 0
-            ? texts.account.confirmLoss(notInCloud)
+          notInCloud.length > 0
+            ? texts.account.confirmLoss(notInCloud.length)
             : texts.account.confirmSignOut
         }
         onConfirm={() => signOut(db, cloud)}

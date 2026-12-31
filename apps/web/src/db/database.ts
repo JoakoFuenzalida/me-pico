@@ -27,6 +27,8 @@ export interface Account {
   email: string;
   /** Per table, the last change of the cloud this phone has seen. */
   seen?: Partial<Record<TableName, number>>;
+  /** The last time a sync ended well. */
+  synced_at?: string;
 }
 
 export type LocalDatabase = Dexie & {

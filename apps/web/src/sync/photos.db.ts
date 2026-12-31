@@ -1,8 +1,8 @@
 import type { Draft } from "@me-pico/domain";
 import { beforeEach, expect, test } from "vitest";
 import { addPerson, type Person } from "../../../../supabase/tests/cloud";
-import { countNotInCloud } from "../account/account";
 import { addSpotPhoto, deletePhoto } from "../db/photos";
+import { listNotInCloud } from "../db/notInCloud";
 import { create } from "../db/write";
 import { download } from "./download";
 import { downloadPhoto, hasPhotosToSend, syncPhotos } from "./photos";
@@ -56,9 +56,9 @@ const inCloud = async () =>
 
 test("a photo reaches the other phone when someone looks at it", async () => {
   const id = await addPhoto(mine);
-  expect(await countNotInCloud(mine.db)).toBe(2);
+  expect(await listNotInCloud(mine.db)).toHaveLength(2);
   await sync(mine);
-  expect(await countNotInCloud(mine.db)).toBe(0);
+  expect(await listNotInCloud(mine.db)).toHaveLength(0);
   expect(await inCloud()).toEqual([id]);
 
   await sync(other);
@@ -86,11 +86,11 @@ test("cut while sending it, it stays here and goes later", async () => {
   for (const failure of [answerLost, neverLeaves]) {
     mine.network = [failure];
     expect(await syncPhotos(db, cloud)).toBe("retry");
-    expect(await countNotInCloud(db)).toBe(1);
+    expect(await listNotInCloud(db)).toHaveLength(1);
   }
   await sync(mine);
   expect(await inCloud()).toEqual([id]);
-  expect(await countNotInCloud(db)).toBe(0);
+  expect(await listNotInCloud(db)).toHaveLength(0);
 });
 
 test("deleting it, in either phone, also takes it out of the cloud", async () => {
@@ -141,5 +141,5 @@ test("one the cloud turns down says so, and does not hold the others", async () 
   expect(await inCloud()).toEqual([good]);
   expect((await mine.db.photo_files.get(bad))?.error).toBeTruthy();
   expect(await hasPhotosToSend(mine.db)).toBe(false);
-  expect(await countNotInCloud(mine.db)).toBe(1);
+  expect(await listNotInCloud(mine.db)).toHaveLength(1);
 });

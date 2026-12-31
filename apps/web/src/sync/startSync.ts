@@ -4,10 +4,16 @@ import type { LocalDatabase } from "../db/database";
 import { download } from "./download";
 import { hasPhotosToSend, syncPhotos } from "./photos";
 import type { SyncResult } from "./session";
+import { setPhase } from "./status";
 import { upload } from "./upload";
 
 const FIRST_WAIT_MS = 5_000;
 const LONGEST_WAIT_MS = 5 * 60_000;
+
+let current: (() => void) | undefined;
+
+/** For the button. */
+export const syncNow = () => current?.();
 
 /**
  * Uploads after each save. Uploads and downloads when the app opens or comes back to the
@@ -41,11 +47,14 @@ export function startSync(db: LocalDatabase, cloud: SupabaseClient): void {
     void navigator.locks.request("me-pico-sync", async () => {
       isWaiting = false;
       clearTimeout(timer);
+      setPhase("sending");
       const result = await run().catch((error: unknown) => {
         console.error(error);
         wantsDownload = true;
-        return "retry";
+        return "retry" as const;
       });
+      if (result === "done") await noteSynced(db);
+      setPhase(result);
       failures = result === "retry" ? failures + 1 : 0;
       if (failures === 0) return;
       const wait = FIRST_WAIT_MS * 2 ** (failures - 1);
@@ -57,7 +66,12 @@ export function startSync(db: LocalDatabase, cloud: SupabaseClient): void {
     sync();
   };
 
+  current = syncBothWays;
   window.addEventListener("online", syncBothWays);
+  // Also after a session that had expired: the owner is the same.
+  cloud.auth.onAuthStateChange((event) => {
+    if (event === "SIGNED_IN") syncBothWays();
+  });
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") syncBothWays();
   });
@@ -74,4 +88,9 @@ export function startSync(db: LocalDatabase, cloud: SupabaseClient): void {
     // Those with an error wait for the next opening, or for an edit.
     else if (account && marks.some(({ error }) => !error)) sync();
   });
+}
+
+async function noteSynced(db: LocalDatabase): Promise<void> {
+  const synced_at = new Date().toISOString();
+  await db.account.toCollection().modify({ synced_at });
 }
