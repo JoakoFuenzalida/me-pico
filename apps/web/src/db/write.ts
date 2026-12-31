@@ -1,5 +1,6 @@
 import {
   recordSchemas,
+  type Backup,
   type Draft,
   type Row,
   type TableName,
@@ -124,4 +125,63 @@ export function receive<T extends TableName>(
       seen: { ...account.seen, [table]: seen },
     });
   });
+}
+
+/**
+ * Puts back what a backup has, all or nothing, and answers how many rows changed. What was
+ * edited here later stays, except what was deleted: getting it back is what a backup is for.
+ */
+export function restore(
+  db: LocalDatabase,
+  backup: Backup,
+  pictures: ReadonlyMap<string, Blob>,
+): Promise<number> {
+  const names = Object.keys(recordSchemas) as TableName[];
+  const tables = [...names, "pending", "photo_files"];
+  return db.transaction("rw", tables, async () => {
+    let restored = 0;
+    for (const table of names)
+      for (const row of backup.tables[table])
+        if (await restoreRow(db, table, row, pictures)) restored++;
+
+    for (const [id, blob] of pictures) {
+      const photo = await db.photos.get(id);
+      if (!photo || photo.deleted_at || (await db.photo_files.get(id)))
+        continue;
+      await db.photo_files.put({ id, blob });
+    }
+    return restored;
+  });
+}
+
+async function restoreRow(
+  db: LocalDatabase,
+  table: TableName,
+  row: Row<TableName>,
+  pictures: ReadonlyMap<string, Blob>,
+): Promise<boolean> {
+  const local = await db.table<Row<TableName>, string>(table).get(row.id);
+  const wasDeleted = Boolean(local?.deleted_at && !row.deleted_at);
+  if (local && !wasDeleted && local.edited_at >= row.edited_at) return false;
+  // A later edit than the deletion, or the cloud would keep it deleted.
+  const edited_at = wasDeleted ? nextEdit(local?.edited_at) : row.edited_at;
+  if (!("uploaded_at" in row)) {
+    await put(db, table, { ...row, edited_at });
+    return true;
+  }
+
+  // Each catch has one photo: the one it was changed for stays.
+  if (wasDeleted && row.catch_id) {
+    const others = db.photos.where({ catch_id: row.catch_id });
+    if (await others.filter((photo) => !photo.deleted_at).count()) return false;
+  }
+  if (row.deleted_at) await db.photo_files.delete(row.id);
+  // With the picture at hand it goes up again: the cloud may no longer have it.
+  const { uploaded_at } = local && "uploaded_at" in local ? local : row;
+  await put(db, table, {
+    ...row,
+    edited_at,
+    uploaded_at: pictures.has(row.id) ? null : uploaded_at,
+  });
+  return true;
 }

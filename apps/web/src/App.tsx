@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { AccountSection } from "./account/AccountSection";
+import { BackupSection } from "./backup/BackupSection";
 import { BottomNav } from "./BottomNav";
 import { EditGear, NewGear } from "./gear/GearForm";
 import { GearList } from "./gear/GearList";
@@ -22,6 +23,7 @@ function Settings() {
     <Screen title={texts.nav.settings}>
       <div className="space-y-6">
         <AccountSection />
+        <BackupSection />
         <InstallSection />
       </div>
     </Screen>

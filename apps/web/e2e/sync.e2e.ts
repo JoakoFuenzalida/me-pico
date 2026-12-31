@@ -128,7 +128,8 @@ test("shows what is left to upload and what the cloud turned down", async ({
   await logTrip(page);
   await expect(page.getByText("Sin subir", { exact: true })).toBeVisible();
   await page.getByRole("link", { name: "Falta 1 registro por subir." }).click();
-  await expect(page.getByRole("status")).toContainText("cuando haya señal");
+  const left = page.getByRole("status").filter({ hasText: "Falta 1 registro" });
+  await expect(left).toContainText("cuando haya señal");
   const syncNow = page.getByRole("button", { name: "Sincronizar ahora" });
   await expect(syncNow).toBeDisabled();
 

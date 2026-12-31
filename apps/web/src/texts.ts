@@ -383,8 +383,62 @@ export const texts = {
       "¿Cerrar sesión? Se borra todo lo que hay en este celular. Lo que ya está en la nube vuelve cuando entres.",
     confirmLoss: (count: number) =>
       count === 1
-        ? "Hay 1 registro que no está en la nube. Si cierras sesión, se borra del celular y se pierde."
-        : `Hay ${String(count)} registros que no están en la nube. Si cierras sesión, se borran del celular y se pierden.`,
+        ? "Hay 1 registro que no está en la nube. Si cierras sesión, se borra del celular y se pierde. Puedes exportarlo antes, en Respaldo."
+        : `Hay ${String(count)} registros que no están en la nube. Si cierras sesión, se borran del celular y se pierden. Puedes exportarlos antes, en Respaldo.`,
+  },
+  backup: {
+    title: "Respaldo",
+    why: "Guarda todo en un archivo: tus registros, las fotos y una planilla con tus salidas. Incluye el punto exacto de tus spots, así que ojo con quién lo compartes.",
+    export: "Exportar todo",
+    exporting: "Preparando el archivo…",
+    exported: (name: string) => `Listo. Busca ${name} en tus descargas.`,
+    missingPhotos: (count: number) =>
+      count === 1
+        ? "Quedó afuera 1 foto que no está en este celular. Prueba de nuevo con señal."
+        : `Quedaron afuera ${String(count)} fotos que no están en este celular. Prueba de nuevo con señal.`,
+    exportFailed: "No se pudo crear el archivo. Tus registros siguen igual.",
+    import: "Importar un respaldo",
+    reading: "Leyendo el archivo…",
+    found: (when: string) => `Respaldo del ${when}`,
+    /** Only what there is of each. */
+    counts: {
+      trips: ["salida", "salidas"],
+      catches: ["captura", "capturas"],
+      spots: ["spot", "spots"],
+      gear: ["cosa del equipo", "cosas del equipo"],
+      photos: ["foto", "fotos"],
+    },
+    whatHappens:
+      "Se suma a lo que ya tienes. Si algo cambió después del respaldo, queda lo más nuevo. Lo que borraste después vuelve.",
+    otherAccount:
+      "Este respaldo se hizo con otra cuenta. Impórtalo solo si es tuyo.",
+    confirm: "Importar",
+    importing: "Importando…",
+    imported: (count: number) =>
+      count === 0
+        ? "Ya tenías todo lo del respaldo."
+        : count === 1
+          ? "Listo. Se recuperó 1 registro."
+          : `Listo. Se recuperaron ${String(count)} registros.`,
+    problems: {
+      "not-a-backup":
+        "Ese archivo no es un respaldo de Me Picó, o está dañado. No se cambió nada.",
+      "newer-app":
+        "Ese respaldo es de una versión más nueva. Actualiza la app y prueba de nuevo.",
+      failed:
+        "No se pudo importar. Revisa si queda espacio en el celular. No se cambió nada.",
+    },
+    /** Of the spreadsheet, after those of the logbook page. */
+    columns: {
+      start: "Inicio",
+      end: "Término",
+      bite: "Pique",
+      technique: "Técnica",
+      tripNotes: "Notas de la salida",
+      quantity: "Cantidad",
+      length: "Largo (cm)",
+      weight: "Peso (g)",
+    },
   },
   install: {
     title: "Instalar la app",
