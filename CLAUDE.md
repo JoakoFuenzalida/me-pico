@@ -69,3 +69,7 @@ TypeScript queda en 6.0 mientras `typescript-eslint` no acepte la versión 7.
 GitHub Actions corre `check`, `test` y `test:e2e` en cada PR. Las pruebas de pantalla terminan en `.e2e.ts`, para que Vitest no las tome.
 
 Por venir, en la tarea 19: `pnpm test:db` (RLS contra Supabase local).
+
+## Publicación
+
+Vercel, plan gratis, con "Root Directory" en `apps/web`. `main` va a producción y cada PR tiene su vista previa. La configuración está en `apps/web/vercel.json`.
