@@ -1,17 +1,19 @@
-import "fake-indexeddb/auto";
 import { recordSchemas, type Draft, type TableName } from "@me-pico/domain";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { beforeEach, expect, test } from "vitest";
-import {
-  addPerson,
-  phone,
-  type Person,
-} from "../../../../supabase/tests/cloud";
+import { addPerson, type Person } from "../../../../supabase/tests/cloud";
 import { sampleRows } from "../../../../supabase/tests/rows";
-import { signIn, signOut } from "../account/account";
-import { openDatabase, type LocalDatabase } from "../db/database";
+import { signOut } from "../account/account";
+import type { LocalDatabase } from "../db/database";
 import { create, remove, update } from "../db/write";
 import { fromCloud } from "./fromCloud";
+import {
+  answerLost,
+  neverLeaves,
+  openPhone,
+  passes,
+  type TestPhone,
+} from "./testPhone";
 import { upload } from "./upload";
 
 const tables = Object.keys(recordSchemas) as TableName[];
@@ -25,26 +27,15 @@ const spot: Draft<"spots"> = {
   notes: "",
 };
 
-let db: LocalDatabase;
 let ana: Person;
+let mine: TestPhone;
+let db: LocalDatabase;
 let cloud: SupabaseClient;
-/** What happens to the next requests for rows. Each one is used once. */
-let network: ((send: () => Promise<Response>) => Promise<Response>)[];
-let requests: number;
 
 beforeEach(async () => {
-  network = [];
-  requests = 0;
-  ({ cloud } = phone((input, init) => {
-    const send = () => fetch(input, init);
-    const url = input instanceof Request ? input.url : input.toString();
-    if (!url.includes("/rest/")) return send();
-    requests += 1;
-    return (network.shift() ?? ((send) => send()))(send);
-  }));
-  db = openDatabase(crypto.randomUUID());
   ana = await addPerson();
-  await signIn(db, cloud, ana.email, ana.password);
+  mine = await openPhone(ana);
+  ({ db, cloud } = mine);
 });
 
 const inCloud = async (table: TableName) =>
@@ -70,28 +61,18 @@ test("uploads every table, just as the phone has it", async () => {
   for (const table of tables)
     expect(await inCloud(table), table).toEqual([rows[table]]);
 
-  requests = 0;
+  mine.requests = 0;
   expect(await upload(db, cloud)).toBe("done");
-  expect(requests).toBe(0);
+  expect(mine.requests).toBe(0);
 });
 
 test.each(tables.map((_, cut) => cut))(
   "cut at request %i, nothing is lost or doubled",
   async (cut) => {
     const rows = await saveOneOfEach();
-    const passes = Array.from(
-      { length: cut },
-      () => (send: () => Promise<Response>) => send(),
-    );
-    // It got there, but the answer did not come back.
-    const answerLost = async (send: () => Promise<Response>) => {
-      await send();
-      throw new TypeError("Failed to fetch");
-    };
-    const neverLeft = () => Promise.reject(new TypeError("Failed to fetch"));
-    network = [...passes, answerLost];
+    mine.network = [...Array.from({ length: cut }, () => passes), answerLost];
     expect(await upload(db, cloud)).toBe("retry");
-    network = [neverLeft];
+    mine.network = [neverLeaves];
     expect(await upload(db, cloud)).toBe("retry");
     expect(await db.pending.count()).toBe(tables.length - cut);
 
@@ -104,14 +85,14 @@ test.each(tables.map((_, cut) => cut))(
 
 test("the cloud being down is not the row's fault", async () => {
   await create(db, "spots", spot);
-  network = [() => Promise.resolve(new Response("{}", { status: 503 }))];
+  mine.network = [() => Promise.resolve(new Response("{}", { status: 503 }))];
   expect(await upload(db, cloud)).toBe("retry");
   expect((await db.pending.toArray())[0]).not.toHaveProperty("error");
 });
 
 test("what is edited while it is being sent also goes up", async () => {
   const { id } = await create(db, "spots", spot);
-  network = [
+  mine.network = [
     async (send) => {
       const answer = await send();
       await update(db, "spots", id, { name: "Editada" });
@@ -119,7 +100,7 @@ test("what is edited while it is being sent also goes up", async () => {
     },
   ];
   expect(await upload(db, cloud)).toBe("done");
-  expect(requests).toBe(2);
+  expect(mine.requests).toBe(2);
   expect(await db.spots.get(id)).toMatchObject({ name: "Editada" });
   expect(await inCloud("spots")).toMatchObject([{ id, name: "Editada" }]);
   expect(await db.pending.count()).toBe(0);
@@ -174,13 +155,13 @@ test("without the owner's session nothing leaves the phone", async () => {
   await cloud.auth.signInWithPassword({ email, password });
   expect(await upload(db, cloud)).toBe("signed-out");
 
-  expect(requests).toBe(0);
+  expect(mine.requests).toBe(0);
   expect(await db.pending.count()).toBe(1);
 });
 
 test("signing out in the middle leaves the phone empty and stops", async () => {
   await saveOneOfEach();
-  network = [
+  mine.network = [
     async (send) => {
       const answer = await send();
       await signOut(db, cloud);
@@ -188,7 +169,7 @@ test("signing out in the middle leaves the phone empty and stops", async () => {
     },
   ];
   expect(await upload(db, cloud)).toBe("signed-out");
-  expect(requests).toBe(1);
+  expect(mine.requests).toBe(1);
   for (const table of tables)
     expect(await db.table(table).count(), table).toBe(0);
 });

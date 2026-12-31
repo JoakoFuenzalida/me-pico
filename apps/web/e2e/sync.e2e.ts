@@ -8,7 +8,7 @@ async function logTrip(page: Page) {
   await expect(page.getByText("sin pique")).toBeVisible();
 }
 
-test("uploads by itself when signing in and when the signal returns", async ({
+test("uploads by itself, and brings everything back when signing in again", async ({
   page,
   context,
 }) => {
@@ -37,6 +37,10 @@ test("uploads by itself when signing in and when the signal returns", async ({
   await page.getByRole("link", { name: "Ajustes" }).click();
   await page.getByRole("button", { name: "Cerrar sesión" }).click();
   await expect(page.getByText("vuelve cuando entres")).toBeVisible();
+  await page.getByRole("button", { name: "Sí, borrar" }).click();
+  await signIn(page, "correcta");
+  await page.getByRole("link", { name: "Salidas", exact: true }).click();
+  await expect(page.getByText("Roca inventada")).toBeVisible();
 });
 
 test("if the cloud is down, it tries again after a while", async ({ page }) => {

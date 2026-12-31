@@ -94,3 +94,34 @@ export function settle<T extends TableName>(
     if (answer.newer) await db.table<Row<T>, string>(table).put(answer.newer);
   });
 }
+
+/**
+ * Rows that came from the cloud, and how far that goes: together, or a cut would skip some.
+ * What is still pending here stays as it is, and is settled when it goes up.
+ */
+export function receive<T extends TableName>(
+  db: LocalDatabase,
+  owner: string,
+  table: T,
+  rows: Row<T>[],
+  seen: number,
+): Promise<void> {
+  const tables = [table, "account", "pending", "photo_files"];
+  return db.transaction("rw", tables, async () => {
+    // Signed out meanwhile: the phone is empty, and stays that way.
+    const account = await db.account.get(owner);
+    if (!account) return;
+    for (const row of rows) {
+      if (await db.pending.get([table, row.id])) continue;
+      const local = await db.table<Row<T>, string>(table).get(row.id);
+      if (local?.edited_at === row.edited_at) continue;
+      await db.table<Row<T>, string>(table).put(row);
+      if (table === "photos" && row.deleted_at)
+        await db.photo_files.delete(row.id);
+    }
+    await db.account.put({
+      ...account,
+      seen: { ...account.seen, [table]: seen },
+    });
+  });
+}

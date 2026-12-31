@@ -27,7 +27,7 @@ export async function signIn(
   const isTheirs = await db.transaction("rw", db.account, async () => {
     const owner = await db.account.toCollection().first();
     if (owner && owner.id !== id) return false;
-    await db.account.put({ id, email: data.user.email ?? email });
+    await db.account.put({ ...owner, id, email: data.user.email ?? email });
     return true;
   });
   if (isTheirs) return undefined;

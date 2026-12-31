@@ -5,9 +5,10 @@ const user = { id: "00000000-0000-4000-8000-000000000001", aud: "" };
 export const email = "ana@example.com";
 const headers = { "access-control-allow-origin": "*" };
 
-/** Answers for the cloud: only one password is right, refreshing never works, and any row gets in. */
+/** Answers for the cloud: only one password is right, refreshing never works, and any row gets in and stays. */
 export async function fakeCloud(page: Page, expires_in = 3600) {
   const cloud = { isDown: false, received: [] as string[] };
+  const stored: Record<string, Map<string, object>> = {};
   await page.route(`${CLOUD}/**`, async (route) => {
     const request = route.request();
     if (request.method() === "OPTIONS") {
@@ -25,8 +26,16 @@ export async function fakeCloud(page: Page, expires_in = 3600) {
       return;
     }
     if (table) {
-      const rows = request.postDataJSON() as object[];
-      cloud.received.push(...rows.map(() => table));
+      const kept = (stored[table] ??= new Map<string, object>());
+      if (request.method() === "GET") {
+        await route.fulfill({ headers, json: [...kept.values()] });
+        return;
+      }
+      const rows = request.postDataJSON() as { id: string }[];
+      for (const row of rows) {
+        cloud.received.push(table);
+        kept.set(row.id, { ...row, rev: cloud.received.length });
+      }
       await route.fulfill({ headers, json: rows });
       return;
     }
