@@ -332,6 +332,34 @@ export const texts = {
     delete: "Borrar combo",
     confirmDelete: "¿Borrar este combo? Sus piezas siguen en tu equipo.",
   },
+  account: {
+    title: "Tu cuenta",
+    why: "La app funciona igual sin cuenta. Pídele la tuya a quien te pasó la app.",
+    email: "Correo",
+    password: "Contraseña",
+    signIn: "Entrar",
+    signingIn: "Entrando…",
+    signedInAs: (email: string) => `Entraste como ${email}.`,
+    notYet:
+      "Todavía no se sube nada: lo que registras sigue solo en este celular.",
+    expired:
+      "Tu sesión venció. Puedes seguir registrando. Entra de nuevo cuando tengas señal.",
+    problems: {
+      wrong: "El correo o la contraseña no coinciden.",
+      unreachable:
+        "No se pudo llegar a la nube. Prueba cuando tengas señal: mientras tanto, puedes seguir registrando.",
+      "someone-else":
+        "En este celular hay registros de otra cuenta. Entra con esa, o ciérrala primero.",
+      unknown: "No se pudo entrar. Espera un rato y vuelve a intentar.",
+    },
+    signOut: "Cerrar sesión",
+    confirmSignOut:
+      "¿Cerrar sesión? Se borra todo lo que hay en este celular. Lo que ya está en la nube vuelve cuando entres.",
+    confirmLoss: (count: number) =>
+      count === 1
+        ? "Hay 1 registro que no está en la nube. Si cierras sesión, se borra del celular y se pierde."
+        : `Hay ${String(count)} registros que no están en la nube. Si cierras sesión, se borran del celular y se pierden.`,
+  },
   install: {
     title: "Instalar la app",
     why: "Instalada abre sin señal y el celular cuida mejor lo que registras.",

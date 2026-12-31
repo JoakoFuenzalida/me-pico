@@ -227,6 +227,9 @@ importers:
       '@me-pico/domain':
         specifier: workspace:*
         version: link:../../packages/domain
+      '@supabase/supabase-js':
+        specifier: ^2.121.0
+        version: 2.121.0
       dexie:
         specifier: ^4.4.7
         version: 4.4.7
