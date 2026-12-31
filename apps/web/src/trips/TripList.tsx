@@ -1,19 +1,14 @@
-import { chileanTime, type Row } from "@me-pico/domain";
 import { useLiveQuery } from "dexie-react-hooks";
 import { Link } from "react-router";
 import { db } from "../db";
-import { listTrips } from "../db/trips";
+import { listTripsWithCatches, type TripWithCatches } from "../db/trips";
 import { useInstallState } from "../install";
 import { Screen } from "../Screen";
 import { texts } from "../texts";
-
-const dayName = new Intl.DateTimeFormat("es-CL", {
-  timeZone: "America/Santiago",
-  dateStyle: "full",
-});
+import { catchName, longDay, tripHours } from "./format";
 
 export function TripList() {
-  const trips = useLiveQuery(() => listTrips(db));
+  const trips = useLiveQuery(() => listTripsWithCatches(db));
   const install = useInstallState();
 
   return (
@@ -28,9 +23,9 @@ export function TripList() {
       </Link>
       {trips && trips.length > 0 && (
         <ul className="mt-6 divide-y-2 divide-mist">
-          {trips.map((trip) => (
+          {trips.map(({ trip, catches }) => (
             <li key={trip.id}>
-              <TripItem trip={trip} />
+              <TripItem trip={trip} catches={catches} />
             </li>
           ))}
         </ul>
@@ -44,23 +39,25 @@ export function TripList() {
   );
 }
 
-function TripItem({ trip }: { trip: Row<"trips"> }) {
-  const start = chileanTime(new Date(trip.started_at));
-  const hours = trip.ended_at
-    ? texts.trips.span(start, chileanTime(new Date(trip.ended_at)))
-    : start;
+function TripItem({ trip, catches }: TripWithCatches) {
+  const bite = trip.had_bite ? texts.trips.bite : texts.trips.noBite;
   const details = [
-    hours,
+    tripHours(trip),
     trip.technique,
-    trip.had_bite ? texts.trips.bite : texts.trips.noBite,
+    catches.length === 0 && bite,
   ];
 
   return (
     <Link to={`/salidas/${trip.id}`} className="block py-4">
       <span className="block text-xl font-bold first-letter:uppercase">
-        {dayName.format(new Date(trip.started_at))}
+        {longDay(trip.started_at)}
       </span>
       <span className="block">{details.filter(Boolean).join(", ")}</span>
+      {catches.length > 0 && (
+        <span className="block font-bold">
+          {catches.map(catchName).join(", ")}
+        </span>
+      )}
       {trip.notes && <span className="line-clamp-2">{trip.notes}</span>}
     </Link>
   );

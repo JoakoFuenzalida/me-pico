@@ -1,13 +1,12 @@
 import { chileanDay, chileanTime, tripTimes, type Row } from "@me-pico/domain";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useState, type SubmitEvent } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
 import { db } from "../db";
-import { listCatches } from "../db/catches";
 import {
   createTrip,
   deleteTrip,
-  findTrip,
+  findTripWithCatches,
   updateTrip,
   type TripFields,
 } from "../db/trips";
@@ -15,7 +14,6 @@ import { NotFound } from "../NotFound";
 import { Screen } from "../Screen";
 import { keepStorage } from "../storage";
 import { texts } from "../texts";
-import { CatchList } from "./CatchList";
 import { Choices } from "./Choices";
 import { DeleteButton, readForm, SaveFailed, yesNo } from "./form";
 
@@ -29,33 +27,18 @@ export function NewTrip() {
   );
 }
 
-export function TripPage() {
+export function EditTrip() {
   const { id = "" } = useParams();
   const navigate = useNavigate();
-  const data = useLiveQuery(async () => {
-    const [trip, catches] = await Promise.all([
-      findTrip(db, id),
-      listCatches(db, id),
-    ]);
-    return { trip, catches };
-  }, [id]);
+  const found = useLiveQuery(() => findTripWithCatches(db, id), [id]);
 
-  if (!data) return null;
-  const { trip, catches } = data;
-  if (!trip) return <NotFound />;
+  if (found === undefined) return null;
+  if (found === null) return <NotFound />;
   return (
-    <Screen title={texts.trip.title}>
-      <section className="mb-10">
-        <h2 className="mb-2 text-2xl font-bold">{texts.catches.title}</h2>
-        <CatchList catches={catches} />
-        <Link to={`/salidas/${id}/capturas/nueva`} className="btn w-full">
-          {texts.catches.add}
-        </Link>
-      </section>
-      <h2 className="mb-4 text-2xl font-bold">{texts.trip.details}</h2>
+    <Screen title={texts.trip.edit}>
       <TripForm
-        trip={trip}
-        hasCatches={catches.length > 0}
+        trip={found.trip}
+        hasCatches={found.catches.length > 0}
         save={(fields) => updateTrip(db, id, fields)}
       />
       <DeleteButton
@@ -110,12 +93,13 @@ function TripForm({
       return;
     }
     void keepStorage();
-    await navigate(
-      value("next") === "catch"
-        ? `/salidas/${saved.id}/capturas/nueva`
-        : "/salidas",
-      { replace: true },
-    );
+    if (value("next") === "catch") {
+      await navigate(`/salidas/${saved.id}/capturas/nueva`, { replace: true });
+    } else {
+      await navigate(trip ? `/salidas/${trip.id}` : "/salidas", {
+        replace: true,
+      });
+    }
   }
 
   const canAddCatch = !trip && hadBite === "yes";

@@ -23,6 +23,32 @@ export function listTrips(db: LocalDatabase): Promise<Row<"trips">[]> {
     .toArray();
 }
 
+export interface TripWithCatches {
+  trip: Row<"trips">;
+  catches: Row<"catches">[];
+}
+
+/** Latest trips first, each with its catches in order. */
+export async function listTripsWithCatches(
+  db: LocalDatabase,
+): Promise<TripWithCatches[]> {
+  const trips = await listTrips(db);
+  return Promise.all(
+    trips.map(async (trip) => ({
+      trip,
+      catches: await listCatches(db, trip.id),
+    })),
+  );
+}
+
+export async function findTripWithCatches(
+  db: LocalDatabase,
+  id: string,
+): Promise<TripWithCatches | null> {
+  const trip = await findTrip(db, id);
+  return trip && { trip, catches: await listCatches(db, id) };
+}
+
 export async function findTrip(
   db: LocalDatabase,
   id: string,
