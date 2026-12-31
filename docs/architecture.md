@@ -122,12 +122,13 @@ sequenceDiagram
 2. **La cola guarda marcas, no copias.** Cada marca dice "esta fila cambió". Al enviar se lee la fila actual. Cien ediciones sin señal son un solo envío.
 3. **Registro y marca se escriben en la misma transacción.** No puede quedar un dato sin marca.
 4. **Orden de subida:** equipo, combos, spots, salidas, capturas, fichas de foto y al final los archivos de foto. Así ninguna fila llega antes que aquello a lo que apunta.
-5. **Conflictos: gana la última edición, por fila completa**, según `edited_at`. Un trigger descarta en la nube una edición más vieja que la guardada, o la misma repetida, y devuelve la fila que quedó. Con un celular por persona, y cada uno editando solo lo suyo, el caso es raro.
-6. **Borrar es marcar `deleted_at`.** El otro lado se entera y no reaparece.
-7. **Bajar es incremental**, por un número de revisión (`rev`) que asigna la nube. Se repite un tramo chico de revisiones ya vistas, porque dos transacciones simultáneas pueden confirmarse en desorden. Repetir es inofensivo.
-8. **Una sola sincronización a la vez**, con Web Locks, aunque haya dos pestañas abiertas.
-9. **Error de red o de servidor:** se reintenta con espera creciente. **Rechazo de datos:** queda "con error" a la vista y no traba al resto.
-10. **Las fotos van aparte.** Se comprimen en el celular, suben a `{owner_id}/{photo_id}.webp` y se bajan solo al mirarlas.
+5. **Antes de cada envío se revisa de quién es la sesión.** Los datos de una persona nunca suben con la cuenta de otra.
+6. **Conflictos: gana la última edición, por fila completa**, según `edited_at`. Un trigger descarta en la nube una edición más vieja que la guardada, o la misma repetida, y devuelve la fila que quedó. Con un celular por persona, y cada uno editando solo lo suyo, el caso es raro.
+7. **Borrar es marcar `deleted_at`.** El otro lado se entera y no reaparece.
+8. **Bajar es incremental**, por un número de revisión (`rev`) que asigna la nube. Se repite un tramo chico de revisiones ya vistas, porque dos transacciones simultáneas pueden confirmarse en desorden. Repetir es inofensivo.
+9. **Una sola sincronización a la vez**, con Web Locks, aunque haya dos pestañas abiertas.
+10. **Error de red o de servidor:** se reintenta con espera creciente. **Rechazo de datos:** la marca guarda el error, no traba al resto y se reintenta al abrir la app o al editar.
+11. **Las fotos van aparte.** Se comprimen en el celular, suben a `{owner_id}/{photo_id}.webp` y se bajan solo al mirarlas.
 
 ### Cambios de esquema
 
