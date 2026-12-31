@@ -177,7 +177,7 @@ Una ficha por captura, o una por salida si no hubo. Este orden es fijo:
 
 A nivel de salida van además hora de inicio, hora de término y pique.
 
-El **número** es el orden de la salida en ese día, y las capturas de una salida comparten el ID. *Supuesto por confirmar.* El código es para leerlo: no es la clave ni lleva restricción de único, porque un choque no debe trabar la sincronización.
+El **número** es el orden en que se registró la salida dentro de ese día. Si la salida se mueve a otro día, recibe un código nuevo, y el número de una borrada no se vuelve a usar en ese celular. Las capturas de una salida comparten el ID. *Supuesto por confirmar.* El código es para leerlo: no es la clave ni lleva restricción de único, porque un choque no debe trabar la sincronización.
 
 ## Fase 2 (borrador)
 
