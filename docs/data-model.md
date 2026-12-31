@@ -16,6 +16,10 @@ Toda tabla que se sincroniza lleva:
 
 Las horas se guardan en UTC y se muestran en `America/Santiago`.
 
+Las tablas están en `supabase/migrations/`. Una prueba compara sus columnas con `recordSchemas` de `packages/domain`: un campo nuevo va en los dos lados.
+
+**Todavía no están en la nube**, porque nada las usa: `profiles` (llega con los amigos), `species` (el catálogo viene dentro de la app, en `packages/domain`) y `spots.location` (llega con la primera consulta que necesite PostGIS). `catches.species_id` es texto sin llave foránea: si la nube no conoce una especie nueva, la captura sube igual.
+
 ## Fase 1
 
 ```mermaid
@@ -223,9 +227,9 @@ Regla base de la Fase 1: **cada uno ve y toca solo lo suyo.**
 
 | Tabla | Leer | Crear y editar | Borrar |
 |---|---|---|---|
-| `profiles` | Propio | Propio | No |
+| `profiles` *(por crear)* | Propio | Propio | No |
 | `spots`, `trips`, `catches`, `photos`, `setups`, `gear_*` | Dueño | Dueño | No se borra: `deleted_at` |
-| `species` | Cualquier usuario con sesión | Nadie desde la app | No |
+| `species` *(por crear)* | Cualquier usuario con sesión | Nadie desde la app | No |
 | Bucket `photos` | Carpeta propia | Carpeta propia | Carpeta propia |
 
 - `owner_id` va en cada tabla, también en `catches`, para que la política sea la misma y simple.
@@ -244,3 +248,5 @@ La fila de `spots` nunca se entrega a un desconocido, tampoco por API. Detalle e
 ### Pruebas obligatorias
 
 Con dos usuarios, A y B, para cada tabla y para el bucket: B no lee, no edita ni borra lo de A; B no crea filas a nombre de A; B no crea una captura en una salida de A; sin sesión no se lee nada.
+
+Están en `supabase/tests/` y se corren con `pnpm test:db`. Las de tablas recorren `recordSchemas`, así que una tabla nueva queda cubierta sola.
