@@ -4,3 +4,5 @@ dist/
 .env.*
 !.env.example
 seed/private/
+test-results/
+playwright-report/
