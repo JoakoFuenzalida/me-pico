@@ -31,18 +31,43 @@ export function chileanInstant(day: string, time: string): Date {
   return new Date(instant);
 }
 
-/** A trip's start and end. An end before the start means the next day, as in night fishing. */
+/** The calendar day that many days later, or earlier if negative. */
+function addDays(day: string, days: number): string {
+  return new Date(Date.parse(`${day}T00:00:00Z`) + days * DAY_MS)
+    .toISOString()
+    .slice(0, 10);
+}
+
+/**
+ * The first moment at or after the start when clocks in Chile show that time.
+ * "01:15" on a trip that started at 21:30 is the next day, as in night fishing.
+ */
+export function timeDuringTrip(startedAt: Date, time: string): Date {
+  const day = chileanDay(startedAt);
+  return chileanInstant(
+    time < chileanTime(startedAt) ? addDays(day, 1) : day,
+    time,
+  );
+}
+
+/** A trip's start and end, out of what the form asks. */
 export function tripTimes(
   day: string,
   start: string,
   end: string | null,
 ): { started_at: string; ended_at: string | null } {
-  const nextDay = new Date(Date.parse(`${day}T00:00:00Z`) + DAY_MS)
-    .toISOString()
-    .slice(0, 10);
+  const startedAt = chileanInstant(day, start);
   return {
-    started_at: chileanInstant(day, start).toISOString(),
-    ended_at:
-      end && chileanInstant(end < start ? nextDay : day, end).toISOString(),
+    started_at: startedAt.toISOString(),
+    ended_at: end && timeDuringTrip(startedAt, end).toISOString(),
   };
+}
+
+/** Same time of day, moved by as many days as the trip moved. */
+export function moveWithTrip(instant: Date, from: Date, to: Date): Date {
+  const days =
+    (Date.parse(chileanDay(to)) - Date.parse(chileanDay(from))) / DAY_MS;
+  return days === 0
+    ? instant
+    : chileanInstant(addDays(chileanDay(instant), days), chileanTime(instant));
 }

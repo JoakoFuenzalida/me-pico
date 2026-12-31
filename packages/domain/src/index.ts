@@ -1,5 +1,11 @@
 export { fichaCode, nextFichaCode } from "./ficha";
-export { chileanDay, chileanTime, tripTimes } from "./time";
+export {
+  chileanDay,
+  chileanTime,
+  moveWithTrip,
+  timeDuringTrip,
+  tripTimes,
+} from "./time";
 export {
   recordSchemas,
   type Draft,

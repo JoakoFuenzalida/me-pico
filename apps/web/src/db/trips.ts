@@ -1,10 +1,12 @@
 import {
   chileanDay,
+  moveWithTrip,
   nextFichaCode,
   type Draft,
   type Row,
 } from "@me-pico/domain";
 import type { LocalDatabase } from "./database";
+import { deleteCatch, listCatches } from "./catches";
 import { create, remove, update } from "./write";
 
 /** What the trip form fills in. The code comes from the day. */
@@ -43,19 +45,32 @@ export function createTrip(
   );
 }
 
+/** Catches move along when the trip changes day, and they imply there was a bite. */
 export function updateTrip(
   db: LocalDatabase,
   id: string,
   fields: TripFields,
 ): Promise<Row<"trips">> {
-  return db.transaction("rw", ["trips", "pending"], async () => {
+  return db.transaction("rw", ["trips", "catches", "pending"], async () => {
     const before = await db.trips.get(id);
-    const sameDay =
-      before &&
-      chileanDay(new Date(before.started_at)) ===
-        chileanDay(new Date(fields.started_at));
-    const code = sameDay ? before.code : await nextCode(db, fields.started_at);
-    return update(db, "trips", id, { ...fields, code });
+    if (!before) throw new Error(`No trip with id ${id}`);
+    const from = new Date(before.started_at);
+    const to = new Date(fields.started_at);
+    const sameDay = chileanDay(from) === chileanDay(to);
+    const catches = await listCatches(db, id);
+    if (!sameDay) {
+      for (const fish of catches) {
+        const caught_at = moveWithTrip(new Date(fish.caught_at), from, to);
+        await update(db, "catches", fish.id, {
+          caught_at: caught_at.toISOString(),
+        });
+      }
+    }
+    return update(db, "trips", id, {
+      ...fields,
+      had_bite: fields.had_bite || catches.length > 0,
+      code: sameDay ? before.code : await nextCode(db, fields.started_at),
+    });
   });
 }
 
@@ -65,21 +80,12 @@ export function deleteTrip(db: LocalDatabase, id: string): Promise<void> {
     "rw",
     ["trips", "catches", "photos", "pending"],
     async () => {
-      const catches = await db.catches.where({ trip_id: id }).toArray();
-      const photos = await db.photos
-        .where("catch_id")
-        .anyOf(catches.map((fish) => fish.id))
-        .toArray();
-      for (const photo of photos.filter(isAlive))
-        await remove(db, "photos", photo.id);
-      for (const fish of catches.filter(isAlive))
-        await remove(db, "catches", fish.id);
+      for (const fish of await listCatches(db, id))
+        await deleteCatch(db, fish.id);
       await remove(db, "trips", id);
     },
   );
 }
-
-const isAlive = (row: { deleted_at: string | null }) => row.deleted_at === null;
 
 async function nextCode(
   db: LocalDatabase,
