@@ -47,12 +47,13 @@ Spots reales, fotos, correos, ubicación de casa ni claves. Los datos de cada pe
 - Unidades en el nombre: `length_cm`, `weight_g`, `rated_kg`.
 - Horas en UTC en la base, `America/Santiago` en pantalla. "El mismo día" es siempre el día local.
 - La lógica sin pantalla ni red va en `packages/domain`, con pruebas.
-- Los textos de la interfaz van en el archivo de textos, no sueltos en los componentes.
+- Los textos de la interfaz van en `apps/web/src/texts.ts`, no sueltos en los componentes.
+- Colores y letra salen de `apps/web/src/styles.css`. Se usa al sol y con las manos mojadas: texto oscuro sobre blanco y botones de 52 px o más. El rojo del flotador marca lo activo, no se usa en texto.
 - Todo dato de especie o norma guarda fuente, licencia si aplica, y fecha.
 
 ## Comandos
 
-Node 22.13 o superior y pnpm (la versión la fija `package.json`).
+Node 22.22 o superior y pnpm (la versión la fija `package.json`).
 
 | Comando | Hace |
 |---|---|
