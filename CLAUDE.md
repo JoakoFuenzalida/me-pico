@@ -57,12 +57,15 @@ Node 22.13 o superior y pnpm (la versión la fija `package.json`).
 | Comando | Hace |
 |---|---|
 | `pnpm install` | Instala todo |
+| `pnpm dev` | App en local, sin service worker |
+| `pnpm build` | App lista para publicar, en `apps/web/dist` |
 | `pnpm check` | Tipos, lint y formato. Tiene que pasar antes de cada PR |
 | `pnpm test` | Pruebas unitarias. También tiene que pasar |
+| `pnpm test:e2e` | Compila y prueba la app en un Android simulado, también sin conexión. La primera vez: `pnpm --filter @me-pico/web exec playwright install chromium` |
 | `pnpm format` | Corrige el formato |
 
 TypeScript queda en 6.0 mientras `typescript-eslint` no acepte la versión 7.
 
-GitHub Actions corre `check` y `test` en cada PR.
+GitHub Actions corre `check`, `test` y `test:e2e` en cada PR. Las pruebas de pantalla terminan en `.e2e.ts`, para que Vitest no las tome.
 
-Por venir, en las tareas 3 y 19: `pnpm dev`, `pnpm test:e2e` (incluido sin conexión) y `pnpm test:db` (RLS contra Supabase local).
+Por venir, en la tarea 19: `pnpm test:db` (RLS contra Supabase local).
