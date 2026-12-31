@@ -344,7 +344,30 @@ export const texts = {
     signIn: "Entrar",
     signingIn: "Entrando…",
     signedInAs: (email: string) => `Entraste como ${email}.`,
-    backup: "Lo que registras se sube solo cuando hay señal, con sus fotos.",
+    allInCloud: "Todo lo tuyo está en la nube.",
+    missing: (count: number) =>
+      count === 1
+        ? "Falta 1 registro por subir."
+        : `Faltan ${String(count)} registros por subir.`,
+    phases: {
+      offline: "Se sube solo cuando haya señal.",
+      sending: "Subiendo…",
+      retry: "La nube no responde. Se vuelve a intentar solo.",
+    },
+    syncedAt: (when: string) => `Última sincronización: ${when}.`,
+    syncNow: "Sincronizar ahora",
+    rejected: (count: number) =>
+      count === 1
+        ? "La nube no aceptó 1 registro:"
+        : `La nube no aceptó ${String(count)} registros:`,
+    rejectedHint:
+      "Siguen en este celular. Ábrelos, revisa los datos y guarda de nuevo. Si es una foto, quítala y agrégala otra vez.",
+    rejectedTrip: (code: string) => `Salida ${code}`,
+    rejectedPhoto: (name: string) => `Foto ${name}`,
+    reason: (error: string) => `Código del error: ${error}`,
+    notInCloud: "Sin subir",
+    seeRejected: "Hay registros que la nube no aceptó",
+    signInAgain: "Tu sesión venció: entra de nuevo para respaldar",
     expired:
       "Tu sesión venció. Puedes seguir registrando. Entra de nuevo cuando tengas señal.",
     problems: {

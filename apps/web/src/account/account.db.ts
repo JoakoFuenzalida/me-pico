@@ -2,8 +2,9 @@ import "fake-indexeddb/auto";
 import { beforeEach, expect, test } from "vitest";
 import { addPerson, admin, phone } from "../../../../supabase/tests/cloud";
 import { openDatabase, type LocalDatabase } from "../db/database";
+import { listNotInCloud } from "../db/notInCloud";
 import { create } from "../db/write";
-import { countNotInCloud, isSessionExpired, signIn, signOut } from "./account";
+import { isSessionExpired, signIn, signOut } from "./account";
 
 const spot = {
   name: "Roca inventada",
@@ -31,7 +32,7 @@ test("signing in keeps what was logged before", async () => {
   expect(await signIn(db, cloud, email, password)).toBeUndefined();
   expect(await db.account.toArray()).toEqual([{ id, email }]);
   expect(await isSessionExpired(cloud)).toBe(false);
-  expect(await countNotInCloud(db)).toBe(1);
+  expect(await listNotInCloud(db)).toHaveLength(1);
 });
 
 test("another person cannot enter over someone's data", async () => {
@@ -47,7 +48,7 @@ test("another person cannot enter over someone's data", async () => {
   expect(await isSessionExpired(cloud)).toBe(true);
 
   await signOut(db, cloud);
-  expect(await countNotInCloud(db)).toBe(0);
+  expect(await listNotInCloud(db)).toHaveLength(0);
   expect(await db.spots.count()).toBe(0);
   expect(await signIn(db, cloud, beto.email, beto.password)).toBeUndefined();
 });

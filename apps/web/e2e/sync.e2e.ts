@@ -112,3 +112,39 @@ test("a photo goes up, and is brought back only when looked at", async ({
   await page.reload();
   await expect(photo).toBeVisible();
 });
+
+test("shows what is left to upload and what the cloud turned down", async ({
+  page,
+  context,
+}) => {
+  const cloud = await fakeCloud(page);
+  await page.goto("/ajustes");
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await signIn(page, "correcta");
+  await expect(page.getByText("Todo lo tuyo está en la nube.")).toBeVisible();
+  await expect(page.getByText("Última sincronización")).toBeVisible();
+
+  await context.setOffline(true);
+  await logTrip(page);
+  await expect(page.getByText("Sin subir", { exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Falta 1 registro por subir." }).click();
+  await expect(page.getByRole("status")).toContainText("cuando haya señal");
+  const syncNow = page.getByRole("button", { name: "Sincronizar ahora" });
+  await expect(syncNow).toBeDisabled();
+
+  cloud.rejects = "trips";
+  await context.setOffline(false);
+  await expect(page.getByText("La nube no aceptó 1 registro")).toBeVisible();
+  await page.getByRole("link", { name: "Salidas", exact: true }).click();
+  await page.getByRole("link", { name: /la nube no aceptó/ }).click();
+
+  await page.getByRole("link", { name: /^Salida \d/ }).click();
+  await page.getByLabel("Notas").fill("Corregida");
+  cloud.rejects = "";
+  await page.getByRole("button", { name: "Guardar", exact: true }).click();
+  await expect(page.getByText("Corregida")).toBeVisible();
+  await page.getByRole("link", { name: "Ajustes" }).click();
+  await expect(page.getByText("Todo lo tuyo está en la nube.")).toBeVisible();
+  await syncNow.click();
+  await expect(syncNow).toBeEnabled();
+});

@@ -12,7 +12,7 @@ const headers = { "access-control-allow-origin": "*" };
 
 /** Answers for the cloud: only one password is right, refreshing never works, and any row gets in and stays. */
 export async function fakeCloud(page: Page, expires_in = 3600) {
-  const cloud = { isDown: false, received: [] as string[] };
+  const cloud = { isDown: false, rejects: "", received: [] as string[] };
   const stored: Record<string, Map<string, object>> = {};
   await page.route(`${CLOUD}/**`, async (route) => {
     const request = route.request();
@@ -47,6 +47,11 @@ export async function fakeCloud(page: Page, expires_in = 3600) {
         return;
       }
       const rows = request.postDataJSON() as { id: string }[];
+      if (table === cloud.rejects) {
+        const json = { code: "23514", message: "Not valid" };
+        await route.fulfill({ status: 400, headers, json });
+        return;
+      }
       for (const row of rows) {
         cloud.received.push(table);
         kept.set(row.id, { ...row, rev: cloud.received.length });
