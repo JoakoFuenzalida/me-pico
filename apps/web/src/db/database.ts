@@ -7,6 +7,8 @@ export interface PendingMark {
   id: string;
   /** New on every edit, so the sync can tell if the row changed while it was being sent. */
   change: string;
+  /** Why the cloud turned it down. Editing the row clears it. */
+  error?: string;
 }
 
 /** The picture itself, apart from its row: rows travel on every edit, pictures only once. */

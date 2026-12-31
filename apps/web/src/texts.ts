@@ -340,8 +340,8 @@ export const texts = {
     signIn: "Entrar",
     signingIn: "Entrando…",
     signedInAs: (email: string) => `Entraste como ${email}.`,
-    notYet:
-      "Todavía no se sube nada: lo que registras sigue solo en este celular.",
+    backup:
+      "Lo que registras se sube solo cuando hay señal. Las fotos todavía no: siguen solo en este celular.",
     expired:
       "Tu sesión venció. Puedes seguir registrando. Entra de nuevo cuando tengas señal.",
     problems: {

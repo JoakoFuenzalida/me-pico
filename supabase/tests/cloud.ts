@@ -15,8 +15,11 @@ const local = JSON.parse(
   }),
 ) as Local;
 
-const connect = (key: string, auth: object = { persistSession: false }) =>
-  createClient(local.API_URL, key, { auth });
+const connect = (
+  key: string,
+  auth: object = { persistSession: false },
+  fetch = globalThis.fetch,
+) => createClient(local.API_URL, key, { auth, global: { fetch } });
 
 export const admin = connect(local.SECRET_KEY);
 
@@ -24,14 +27,14 @@ export const admin = connect(local.SECRET_KEY);
 export const stranger = () => connect(local.PUBLISHABLE_KEY);
 
 /** The app's own client, with the place where it keeps the session at hand. */
-export function phone() {
+export function phone(fetch?: typeof globalThis.fetch) {
   const kept = new Map<string, string>();
   const storage = {
     getItem: (name: string) => kept.get(name) ?? null,
     setItem: (name: string, value: string) => void kept.set(name, value),
     removeItem: (name: string) => void kept.delete(name),
   };
-  return { kept, cloud: connect(local.PUBLISHABLE_KEY, { storage }) };
+  return { kept, cloud: connect(local.PUBLISHABLE_KEY, { storage }, fetch) };
 }
 
 export interface Person {
