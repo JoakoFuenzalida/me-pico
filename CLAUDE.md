@@ -69,6 +69,8 @@ TypeScript queda en 6.0 mientras `typescript-eslint` no acepte la versión 7.
 
 GitHub Actions corre `check`, `test`, `test:e2e` y `test:db` en cada PR. Las pruebas de pantalla terminan en `.e2e.ts` y las de la nube en `.db.ts`, para que Vitest no las tome.
 
+Las variables están en `apps/web/.env.example`. Sin las de Supabase la app funciona, pero no muestra la cuenta. `.env.e2e` es solo para las pruebas de pantalla.
+
 La nube se prueba en local, con Docker andando y sin tocar la de verdad:
 
 | Comando | Hace |
