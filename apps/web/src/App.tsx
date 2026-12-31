@@ -1,5 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { BottomNav } from "./BottomNav";
+import { EditGear, NewGear } from "./gear/GearForm";
+import { GearList } from "./gear/GearList";
 import { InstallSection } from "./InstallSection";
 import { NotFound } from "./NotFound";
 import { Screen } from "./Screen";
@@ -12,14 +14,6 @@ import { EditSpot, NewSpot } from "./spots/SpotForm";
 import { SpotList } from "./spots/SpotList";
 import { SpotPage } from "./spots/SpotPage";
 import { UpdatePrompt } from "./UpdatePrompt";
-
-function Gear() {
-  return (
-    <Screen title={texts.nav.gear}>
-      <p className="text-2xl leading-snug font-semibold">{texts.gear.empty}</p>
-    </Screen>
-  );
-}
 
 function Settings() {
   return (
@@ -44,7 +38,9 @@ export function App() {
         <Route path="/spots/nuevo" element={<NewSpot />} />
         <Route path="/spots/:id" element={<SpotPage />} />
         <Route path="/spots/:id/editar" element={<EditSpot />} />
-        <Route path="/equipo" element={<Gear />} />
+        <Route path="/equipo" element={<GearList />} />
+        <Route path="/equipo/:kind/nuevo" element={<NewGear />} />
+        <Route path="/equipo/:kind/:id" element={<EditGear />} />
         <Route path="/ajustes" element={<Settings />} />
         <Route path="*" element={<NotFound />} />
       </Routes>

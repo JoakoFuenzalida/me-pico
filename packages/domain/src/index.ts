@@ -15,6 +15,8 @@ export {
 export {
   recordSchemas,
   type Draft,
+  type LineMaterial,
+  type LureKind,
   type MeasureSource,
   type RecordSchemas,
   type Row,

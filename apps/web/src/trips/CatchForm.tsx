@@ -25,7 +25,14 @@ import { Choices } from "../Choices";
 import { dayAndTime } from "./format";
 import { PhotoField } from "../photos/Photo";
 import type { PreparedPhoto } from "../photos/preparePhoto";
-import { DeleteButton, readForm, SaveFailed, yesNo } from "../form";
+import {
+  DeleteButton,
+  NumberField,
+  readForm,
+  SaveFailed,
+  toNumber,
+  yesNo,
+} from "../form";
 
 const OTHER = "other";
 const DAY_MS = 86_400_000;
@@ -338,26 +345,11 @@ function Measure({
   value: number | null | undefined;
   source: MeasureSource | null | undefined;
 }) {
-  const [text, setText] = useState(value?.toString().replace(".", ",") ?? "");
+  const [text, setText] = useState(value?.toString() ?? "");
 
   return (
     <div className="space-y-3">
-      <label className="block font-bold">
-        {label}
-        <input
-          name={name}
-          // Not type="number": some keyboards only offer a comma, others only a dot.
-          inputMode="decimal"
-          autoComplete="off"
-          pattern="\s*(?=.*[1-9])[0-9]{1,6}([.,][0-9]{1,2})?\s*"
-          title={texts.catches.measureFormat}
-          value={text}
-          onChange={(event) => {
-            setText(event.target.value);
-          }}
-          className="mt-1 field font-normal"
-        />
-      </label>
+      <NumberField label={label} name={name} value={value} onText={setText} />
       {text.trim() && (
         <Choices
           legend={sourceLabel}
@@ -372,10 +364,6 @@ function Measure({
       )}
     </div>
   );
-}
-
-function toNumber(text: string): number | null {
-  return text ? Number(text.replace(",", ".")) : null;
 }
 
 function toSource(value: string): MeasureSource | null {
