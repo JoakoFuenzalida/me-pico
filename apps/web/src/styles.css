@@ -39,7 +39,7 @@
 }
 
 @utility btn {
-  @apply inline-flex min-h-13 items-center justify-center rounded-xl bg-deep px-6 font-bold text-white;
+  @apply inline-flex min-h-13 items-center justify-center rounded-xl bg-deep px-6 font-bold text-white disabled:opacity-50;
 }
 
 @utility btn-plain {
@@ -48,4 +48,8 @@
 
 @utility field {
   @apply block min-h-13 w-full rounded-xl border-2 border-deep bg-white px-3 py-2;
+}
+
+@utility btn-outline {
+  @apply inline-flex min-h-13 items-center justify-center rounded-xl border-2 border-deep px-4 font-bold;
 }

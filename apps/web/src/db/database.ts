@@ -9,10 +9,18 @@ export interface PendingMark {
   change: string;
 }
 
+/** The picture itself, apart from its row: rows travel on every edit, pictures only once. */
+export interface PhotoFile {
+  /** The id of its `photos` row. */
+  id: string;
+  blob: Blob;
+}
+
 export type LocalDatabase = Dexie & {
   [T in TableName]: EntityTable<Row<T>, "id">;
 } & {
   pending: Table<PendingMark, [TableName, string]>;
+  photo_files: Table<PhotoFile, string>;
 };
 
 export function openDatabase(name = "me-pico"): LocalDatabase {
@@ -30,5 +38,6 @@ export function openDatabase(name = "me-pico"): LocalDatabase {
     photos: "id, catch_id, spot_id",
     pending: "[table+id]",
   });
+  db.version(2).stores({ photo_files: "id" });
   return db;
 }

@@ -6,11 +6,13 @@ import { fichaValues } from "./format";
 export function Ficha({
   trip,
   fish,
+  photo,
 }: {
   trip: Row<"trips">;
   fish: Row<"catches"> | null;
+  photo?: Row<"photos"> | undefined;
 }) {
-  const values = fichaValues(trip, fish);
+  const values = fichaValues(trip, fish, photo);
   return (
     <dl className="space-y-3">
       {FICHA_FIELDS.map((field) => {

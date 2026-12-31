@@ -7,6 +7,7 @@ import {
 } from "@me-pico/domain";
 import type { LocalDatabase } from "./database";
 import { deleteCatch, listCatches } from "./catches";
+import { photosByCatch } from "./photos";
 import { create, remove, update } from "./write";
 
 /** What the trip form fills in. The code comes from the day. */
@@ -26,12 +27,14 @@ export function listTrips(db: LocalDatabase): Promise<Row<"trips">[]> {
 export interface TripWithCatches {
   trip: Row<"trips">;
   catches: Row<"catches">[];
+  /** By the id of their catch. */
+  photos: Map<string, Row<"photos">>;
 }
 
 /** Latest trips first, each with its catches in order. */
 export async function listTripsWithCatches(
   db: LocalDatabase,
-): Promise<TripWithCatches[]> {
+): Promise<Omit<TripWithCatches, "photos">[]> {
   const trips = await listTrips(db);
   return Promise.all(
     trips.map(async (trip) => ({
@@ -46,7 +49,13 @@ export async function findTripWithCatches(
   id: string,
 ): Promise<TripWithCatches | null> {
   const trip = await findTrip(db, id);
-  return trip && { trip, catches: await listCatches(db, id) };
+  if (!trip) return null;
+  const catches = await listCatches(db, id);
+  const photos = await photosByCatch(
+    db,
+    catches.map((fish) => fish.id),
+  );
+  return { trip, catches, photos };
 }
 
 export async function findTrip(
@@ -104,7 +113,7 @@ export function updateTrip(
 export function deleteTrip(db: LocalDatabase, id: string): Promise<void> {
   return db.transaction(
     "rw",
-    ["trips", "catches", "photos", "pending"],
+    ["trips", "catches", "photos", "photo_files", "pending"],
     async () => {
       for (const fish of await listCatches(db, id))
         await deleteCatch(db, fish.id);

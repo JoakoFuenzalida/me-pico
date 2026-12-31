@@ -1,16 +1,22 @@
 import "fake-indexeddb/auto";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import { createCatch, listCatches, type CatchFields } from "./catches";
+import {
+  createCatch,
+  listCatches,
+  updateCatch,
+  type CatchFields,
+} from "./catches";
 import { openDatabase, type LocalDatabase } from "./database";
+import type { NewPhoto } from "./photos";
 import {
   createTrip,
   deleteTrip,
   findTrip,
+  findTripWithCatches,
   listTrips,
   updateTrip,
   type TripFields,
 } from "./trips";
-import { create } from "./write";
 
 let db: LocalDatabase;
 
@@ -82,23 +88,53 @@ test("catches move along when the trip changes day, and stay put otherwise", asy
   );
 });
 
+const picture = (name: string): NewPhoto => ({ name, blob: new Blob([name]) });
+
+test("a catch keeps, changes or loses its photo as asked", async () => {
+  const trip = await createTrip(db, morning);
+  const { id } = await createCatch(db, trip.id, jurel, picture("a.jpg"));
+  const photoName = async () =>
+    (await findTripWithCatches(db, trip.id))?.photos.get(id)?.original_name;
+
+  await updateCatch(db, id, jurel);
+  expect(await photoName()).toBe("a.jpg");
+
+  await updateCatch(db, id, jurel, picture("b.jpg"));
+  expect(await photoName()).toBe("b.jpg");
+  // The old picture is gone, not just hidden: it takes up space.
+  expect(await db.photo_files.count()).toBe(1);
+
+  await updateCatch(db, id, jurel, null);
+  expect(await photoName()).toBeUndefined();
+  expect(await db.photo_files.count()).toBe(0);
+});
+
+test("if the picture does not fit, the catch is not half saved", async () => {
+  const trip = await createTrip(db, morning);
+  db.photo_files.hook("creating", () => {
+    throw new Error("disk full");
+  });
+  await expect(
+    createCatch(db, trip.id, jurel, picture("a.jpg")),
+  ).rejects.toThrow("disk full");
+  expect(await db.catches.count()).toBe(0);
+  expect(await db.photos.count()).toBe(0);
+});
+
 test("deleting a trip deletes its catches and photos, and leaves the rest", async () => {
   const trip = await createTrip(db, morning);
   const other = await createTrip(db, morning);
-  const fish = await createCatch(db, trip.id, jurel);
+  const fish = await createCatch(db, trip.id, jurel, picture("a.jpg"));
   const otherFish = await createCatch(db, other.id, jurel);
-  const photo = await create(db, "photos", {
-    catch_id: fish.id,
-    spot_id: null,
-    original_name: "jurel.jpg",
-    uploaded_at: null,
-  });
 
   await deleteTrip(db, trip.id);
 
   expect(await findTrip(db, trip.id)).toBeNull();
   expect((await listTrips(db)).map((row) => row.id)).toEqual([other.id]);
   expect((await db.catches.get(fish.id))?.deleted_at).not.toBeNull();
-  expect((await db.photos.get(photo.id))?.deleted_at).not.toBeNull();
+  expect((await db.photos.toArray())[0]?.deleted_at).toEqual(
+    expect.any(String),
+  );
+  expect(await db.photo_files.count()).toBe(0);
   expect((await db.catches.get(otherFish.id))?.deleted_at).toBeNull();
 });

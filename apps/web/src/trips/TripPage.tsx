@@ -7,6 +7,7 @@ import { NotFound } from "../NotFound";
 import { Screen } from "../Screen";
 import { texts } from "../texts";
 import { Ficha } from "./Ficha";
+import { SavedPhoto } from "./Photo";
 import { catchName, catchSize, longDay, tripHours } from "./format";
 
 export function TripPage() {
@@ -15,7 +16,7 @@ export function TripPage() {
 
   if (found === undefined) return null;
   if (found === null) return <NotFound />;
-  const { trip, catches } = found;
+  const { trip, catches, photos } = found;
   const bite = trip.had_bite ? texts.trips.bite : texts.trips.noBite;
 
   return (
@@ -61,7 +62,11 @@ export function TripPage() {
               </span>
             </summary>
             <div className="px-5 pb-3">
-              <Ficha trip={trip} fish={fish} />
+              <SavedPhoto
+                id={photos.get(fish.id)?.id}
+                alt={texts.catches.photoOf(catchName(fish))}
+              />
+              <Ficha trip={trip} fish={fish} photo={photos.get(fish.id)} />
               <Link
                 to={`/salidas/${id}/capturas/${fish.id}`}
                 className="mt-2 btn-plain w-full"

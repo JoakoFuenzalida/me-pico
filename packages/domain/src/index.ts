@@ -1,3 +1,4 @@
+export { photoTakenAt } from "./exif";
 export {
   FICHA_FIELDS,
   fichaCode,
