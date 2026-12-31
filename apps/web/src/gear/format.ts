@@ -1,4 +1,5 @@
 import type { Row } from "@me-pico/domain";
+import type { SetupWithGear } from "../db/setups";
 import { texts } from "../texts";
 
 const number = new Intl.NumberFormat("es-CL", { useGrouping: false });
@@ -53,4 +54,14 @@ export function describeLure(lure: Row<"gear_lures">): string {
     withUnit(lure.length_cm, "cm"),
     lure.color,
   ]);
+}
+
+/** Its pieces, in the order of the logbook: rod, reel, line and leader. */
+export function describeSetup(found: SetupWithGear): string {
+  const { rod, reel, line, leader } = found;
+  return (
+    [rod, reel, line, leader]
+      .flatMap((piece) => piece?.name ?? [])
+      .join(", ") || texts.setups.noPieces
+  );
 }

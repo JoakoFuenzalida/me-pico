@@ -274,6 +274,28 @@ export const texts = {
       `le crees ${trusted} kg de los ${rated} del envase`,
     noStrength: "falta la resistencia",
   },
+  setups: {
+    title: "Combos",
+    add: "Armar combo",
+    newTitle: "Nuevo combo",
+    editTitle: "Editar combo",
+    nameHint: "Por ejemplo, para qué lo usas.",
+    rod: "Caña",
+    reel: "Carrete",
+    line: "Línea",
+    leader: "Líder",
+    noPiece: "Sin anotar",
+    noPieces: "Sin piezas anotadas",
+    isUsed:
+      "Ya saliste con este combo. Si le cambias una pieza, se guarda como uno nuevo y este queda archivado, para que tus salidas anteriores no cambien.",
+    isArchived:
+      "Está archivado: sigue en tus salidas anteriores, pero no aparece para elegirlo.",
+    archive: "Archivar combo",
+    restore: "Volver a usarlo",
+    archived: (count: string) => `Archivados (${count})`,
+    delete: "Borrar combo",
+    confirmDelete: "¿Borrar este combo? Sus piezas siguen en tu equipo.",
+  },
   install: {
     title: "Instalar la app",
     why: "Instalada abre sin señal y el celular cuida mejor lo que registras.",

@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { BottomNav } from "./BottomNav";
 import { EditGear, NewGear } from "./gear/GearForm";
 import { GearList } from "./gear/GearList";
+import { EditSetup, NewSetup } from "./gear/SetupForm";
 import { InstallSection } from "./InstallSection";
 import { NotFound } from "./NotFound";
 import { Screen } from "./Screen";
@@ -39,6 +40,8 @@ export function App() {
         <Route path="/spots/:id" element={<SpotPage />} />
         <Route path="/spots/:id/editar" element={<EditSpot />} />
         <Route path="/equipo" element={<GearList />} />
+        <Route path="/equipo/combos/nuevo" element={<NewSetup />} />
+        <Route path="/equipo/combos/:id" element={<EditSetup />} />
         <Route path="/equipo/:kind/nuevo" element={<NewGear />} />
         <Route path="/equipo/:kind/:id" element={<EditGear />} />
         <Route path="/ajustes" element={<Settings />} />
