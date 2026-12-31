@@ -19,8 +19,8 @@ Tamaño: **S** es un cambio chico, **M** es mediano. Nada más grande: si crece,
 | # | Tarea | Listo cuando | Depende | |
 |---|---|---|---|---|
 | 1 | Crear el monorepo con pnpm, TypeScript, ESLint y Prettier | `pnpm check` pasa en una copia limpia | | S |
-| 2 | Pruebas y CI: Vitest, Playwright y GitHub Actions | Un PR con una prueba rota queda en rojo | 1 | S |
-| 3 | App vacía instalable: manifest, íconos, service worker, aviso de versión nueva | Se instala en Android y iPhone, y abre en modo avión | 1 | M |
+| 2 | Pruebas y CI: Vitest y GitHub Actions | Un PR con una prueba rota queda en rojo | 1 | S |
+| 3 | App vacía instalable: manifest, íconos, service worker, aviso de versión nueva. Playwright, con la primera prueba sin conexión | Se instala en Android y iPhone, y abre en modo avión | 1 | M |
 | 4 | Publicar en Vercel, con vista previa por PR | Cada PR tiene su enlace | 3 | S |
 | 5 | Navegación, estilos base y archivo de textos en español | Cuatro secciones: Salidas, Spots, Equipo, Ajustes. Se lee a pleno sol | 3 | M |
 
