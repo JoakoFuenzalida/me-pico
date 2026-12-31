@@ -130,8 +130,10 @@ erDiagram
   species {
     text id PK
     text common_name
-    text scientific_name
-    text water
+    text scientific_name "vacio si falta definir"
+    text water "sea, fresh o both"
+    text source_url
+    date checked_on
   }
 ```
 
