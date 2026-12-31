@@ -12,7 +12,10 @@
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "dev": "pnpm --filter @me-pico/web dev",
+    "build": "pnpm --filter @me-pico/web build",
+    "test:e2e": "pnpm --filter @me-pico/web test:e2e"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
