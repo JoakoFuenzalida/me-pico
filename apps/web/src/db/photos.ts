@@ -98,6 +98,19 @@ export function photosToUpload(db: LocalDatabase): Promise<PhotoFile[]> {
   });
 }
 
+/** Those whose picture is in the cloud and not in this phone. */
+export function photosToBring(db: LocalDatabase): Promise<string[]> {
+  return db.transaction("r", db.photos, db.photo_files, async () => {
+    const here = new Set(await db.photo_files.toCollection().primaryKeys());
+    return db.photos
+      .filter(
+        ({ id, deleted_at, uploaded_at }) =>
+          !deleted_at && uploaded_at !== null && !here.has(id),
+      )
+      .primaryKeys();
+  });
+}
+
 /** Deleted ones whose picture still takes up space in the cloud. */
 export function photosToDiscard(db: LocalDatabase): Promise<string[]> {
   return db.photos

@@ -3,6 +3,7 @@ import type { LocalDatabase } from "../db/database";
 import {
   keepPicture,
   markInCloud,
+  photosToBring,
   photosToDiscard,
   photosToUpload,
 } from "../db/photos";
@@ -10,6 +11,7 @@ import {
   attempt,
   checkOwner,
   isTemporary,
+  timeout,
   Unreachable,
   type SyncResult,
 } from "./session";
@@ -57,9 +59,23 @@ export async function downloadPhoto(
 ): Promise<boolean> {
   const result = await attempt(async () => {
     const path = `${await checkOwner(db, cloud)}/${id}`;
-    const { data, error } = await cloud.storage.from("photos").download(path);
+    const { data, error } = await cloud.storage
+      .from("photos")
+      .download(path, {}, { signal: timeout() });
     if (error) throw new Unreachable(error.message);
     await keepPicture(db, id, data);
   });
   return result === "done";
+}
+
+/** As many as arrive, for a backup. After a few failures in a row it is the signal: enough. */
+export async function downloadMissing(
+  db: LocalDatabase,
+  cloud: SupabaseClient,
+): Promise<void> {
+  let failures = 0;
+  for (const id of await photosToBring(db)) {
+    failures = (await downloadPhoto(db, cloud, id)) ? 0 : failures + 1;
+    if (failures === 3) return;
+  }
 }

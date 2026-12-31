@@ -1,3 +1,9 @@
+export {
+  readBackup,
+  writeBackup,
+  type Backup,
+  type BackupProblem,
+} from "./backup";
 export { photoTakenAt } from "./exif";
 export {
   FICHA_FIELDS,

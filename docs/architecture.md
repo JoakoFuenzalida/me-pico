@@ -165,6 +165,27 @@ Supuesto de tamaño: 250 KB por foto comprimida, unas 4.000 fotos en el GB grati
 3. Si el navegador no sabe crear WebP, se usa JPEG. **Hay que probarlo en un iPhone real.**
 4. La original queda en la galería del celular. La app no la guarda.
 
+## Respaldo
+
+Ajustes, "Exportar todo", crea `me-pico-AAAA-MM-DD.zip` en el celular, también sin señal:
+
+| Archivo | Contenido |
+|---|---|
+| `me-pico.json` | Todas las tablas, con lo borrado. Es lo que lee "Importar". Lleva número de formato y el id de la cuenta, no el correo |
+| `salidas.csv` | Una línea por captura, o por salida sin captura, en el orden de la ficha. Separada con punto y coma y con coma decimal, como la espera una planilla configurada para Chile |
+| `fotos/{id}.webp` | Las imágenes. Con señal, antes se traen las que solo están en la nube. Si alguna falta, lo dice |
+
+Al importar:
+
+- Se lee y se valida el archivo completo antes de tocar algo, y se guarda todo o nada.
+- Los ids son los mismos, así que importar dos veces no duplica.
+- Si un registro cambió después del respaldo, queda lo más nuevo. **La excepción es lo borrado: vuelve**, con una fecha de edición nueva para que la nube lo acepte. La foto que se cambió por otra no vuelve.
+- Todo queda pendiente de subir, también las fotos. Así sirve aunque la nube se haya perdido, a cambio de gastar datos subiéndolas de nuevo.
+- Si el celular está vacío y la nube recuerda un borrado posterior, al entrar gana ese borrado. Para recuperar algo borrado hay que importar con la sesión abierta.
+- El respaldo de otra cuenta se avisa antes. Mientras los registros originales existan en la nube, ella los rechaza en la cuenta nueva.
+
+El zip lo hace `@zip.js/zip.js` (BSD-3), que trabaja foto por foto y no con todas a la vez en memoria. Se descarga aparte y queda guardado para usarse sin señal. **Hay que probar la descarga en un iPhone real** con la app instalada.
+
 ## Seguridad
 
 - RLS en todas las tablas y en el bucket de fotos, con pruebas que intentan leer y escribir datos ajenos.
@@ -182,7 +203,7 @@ Supuesto de tamaño: 250 KB por foto comprimida, unas 4.000 fotos en el GB grati
 | [Open-Meteo](https://open-meteo.com/en/terms) | 10.000 llamadas al día, no comercial | Sobra |
 | [OpenFreeMap](https://openfreemap.org/tos/) | Sin garantía de servicio. Zonas de hasta 3.000 tiles y 50 MB | El GPS y los pines siguen, sin mapa de fondo |
 
-Como el plan gratis no respalda, exportar todo a un archivo entra en la Fase 1.
+Como el plan gratis no respalda, exportar todo a un archivo entra en la Fase 1. Ver [Respaldo](#respaldo).
 
 ## Riesgos
 

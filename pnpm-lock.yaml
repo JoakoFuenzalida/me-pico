@@ -230,6 +230,9 @@ importers:
       '@supabase/supabase-js':
         specifier: ^2.121.0
         version: 2.121.0
+      '@zip.js/zip.js':
+        specifier: ^2.31.1
+        version: 2.31.1
       dexie:
         specifier: ^4.4.7
         version: 4.4.7
@@ -1545,6 +1548,10 @@ packages:
 
   '@vitest/spy@5.1.2':
     resolution: {integrity: sha512-PQl0/3+p9GaY71+MHywN6oyHfLhVDD5kcbm7oNRldA2F0ExMU3S8RQdnpteJ9gFAdK5P6KCgE6LqCpUgy57KzA==}
+
+  '@zip.js/zip.js@2.31.1':
+    resolution: {integrity: sha512-g4M77DgIk9cKzBOg5PpUZzmNNJ2zhCRo9eFI23V53zXPp+8X4MHHR4LI1PMwvml5x4U6IVP4sdR28Nc+ZtMoLw==}
+    engines: {bun: '>=0.7.0', deno: '>=1.0.0', node: '>=18.0.0'}
 
   acorn-jsx@5.3.2:
     resolution: {integrity: sha512-rq9s+JNhf0IChjtDXxllJ7g41oZk5SlXtp0LHwyA5cejwn7vKmKp4pPri6YEePv2PU65sAsegbXtIinmDFDXgQ==}
@@ -4311,6 +4318,8 @@ snapshots:
       vite: 8.4.6(@types/node@22.20.8)(jiti@2.7.0)(terser@5.51.4)
 
   '@vitest/spy@5.1.2': {}
+
+  '@zip.js/zip.js@2.31.1': {}
 
   acorn-jsx@5.3.2(acorn@8.19.2):
     dependencies:
