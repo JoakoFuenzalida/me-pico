@@ -25,6 +25,9 @@ export function SpotList() {
           <SpotMap spots={spots} />
         </div>
       )}
+      <Link to="/spots/mapa" className="mt-4 btn-plain w-full">
+        {texts.zones.link}
+      </Link>
       <ul className="mt-4 divide-y-2 divide-mist">
         {spots?.map((spot) => (
           <li key={spot.id}>

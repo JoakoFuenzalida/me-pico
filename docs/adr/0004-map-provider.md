@@ -20,7 +20,7 @@ MapLibre GL con OpenFreeMap. La dirección del estilo va en la configuración, p
 
 El spot **no depende del mapa**: en terreno se guarda la coordenada del GPS aunque la pantalla esté en blanco.
 
-Guardar zonas completas es la última tarea de la Fase 1. Cálculo propio: un cuadrado de 40 km en la zona central, hasta zoom 14, son unos 650 tiles como máximo, muy bajo el límite. **Falta medir** cuánto pesa.
+Guardar zonas completas es la última tarea de la Fase 1. Cálculo propio: un cuadrado de 40 km en la zona central, hasta zoom 14, son unos 650 tiles como máximo, muy bajo el límite. **Falta medir** cuánto pesa: la app lo muestra al guardar una zona. El detalle está en [Mapa sin señal](../architecture.md#mapa-sin-señal).
 
 ## Consecuencias
 

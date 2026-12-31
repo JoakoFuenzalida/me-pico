@@ -11,6 +11,15 @@ export async function listSpots(db: LocalDatabase): Promise<Row<"spots">[]> {
   return spots.sort((a, b) => a.name.localeCompare(b.name, "es"));
 }
 
+/** The last one saved: what comes next is usually in the same area. */
+export function latestSpot(spots: Row<"spots">[]): Row<"spots"> | null {
+  return spots.reduce<Row<"spots"> | null>(
+    (latest, spot) =>
+      latest && latest.created_at > spot.created_at ? latest : spot,
+    null,
+  );
+}
+
 export async function findSpot(
   db: LocalDatabase,
   id: string,

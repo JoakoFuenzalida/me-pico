@@ -67,7 +67,7 @@ export const texts = {
     loading: "Cargando el mapa…",
     failed: "No se pudo abrir el mapa. Puedes marcar el punto con el GPS.",
     noBackground:
-      "No se pudo cargar el fondo del mapa. Sin señal, marca con el GPS.",
+      "Falta el fondo del mapa, o una parte. Sin señal, marca con el GPS.",
     howToPick: "Mueve el mapa hasta que la punta del pin quede en tu spot.",
     pick: "Poner el pin aquí",
     zoomIn: "Acerca más el mapa",
@@ -84,6 +84,31 @@ export const texts = {
       "CooperativeGesturesHandler.MobileHelpText":
         "Usa dos dedos para mover el mapa",
     },
+  },
+  zones: {
+    title: "Mapa sin señal",
+    link: "Guardar el mapa para ir sin señal",
+    how: "Mueve el mapa hasta que se vea la zona donde vas a pescar. Se guarda completa, con los caminos y los ríos.",
+    size: (width: string, height: string) =>
+      `Se ven unos ${width} por ${height} km.`,
+    tooBig: "Es mucho para una sola vez. Acerca más el mapa.",
+    data: "Usa datos: mejor con wifi. Al terminar te dice cuánto pesó.",
+    name: "Nombre de la zona",
+    save: "Guardar esta zona",
+    saving: (percent: string) => `Guardando… ${percent} %`,
+    saved: "Lista. Ya puedes ver esa zona sin señal.",
+    problems: {
+      "too-heavy":
+        "Esa zona pesa más de 50 MB. Acerca más el mapa y prueba de nuevo.",
+      unreachable:
+        "No llegó completa, así que no se guardó. Prueba con mejor señal.",
+      failed: "No se pudo guardar. Revisa si queda espacio en el celular.",
+    },
+    list: "Zonas guardadas",
+    details: (megabytes: string, day: string) =>
+      `${megabytes} MB, guardada el ${day}`,
+    delete: (name: string) => `Borrar ${name}`,
+    confirmDelete: "¿Borrar esta zona del celular? Tus spots quedan.",
   },
   catches: {
     title: "Capturas",
