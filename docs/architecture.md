@@ -157,7 +157,7 @@ En ambos se pide almacenamiento persistente. Si la app no está instalada en iPh
 
 Supuesto de tamaño: 250 KB por foto comprimida, unas 4.000 fotos en el GB gratis. Se mide con fotos reales en la Fase 1.
 
-1. Se lee la fecha del EXIF para ofrecer la hora de la captura. Solo en JPEG, y tomada como hora de Chile. El GPS no se lee: sugerir el lugar queda para la tarea 12.
+1. Se lee la fecha del EXIF para ofrecer la hora de la captura. Solo en JPEG, y tomada como hora de Chile. El GPS no se lee: el lugar viene del spot de la salida.
 2. Se redibuja en WebP, 1.600 px de lado mayor. Redibujar elimina el EXIF, GPS incluido.
 3. Si el navegador no sabe crear WebP, se usa JPEG. **Hay que probarlo en un iPhone real.**
 4. La original queda en la galería del celular. La app no la guarda.

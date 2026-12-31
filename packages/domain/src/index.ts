@@ -18,6 +18,7 @@ export {
   type MeasureSource,
   type RecordSchemas,
   type Row,
+  type SpotKind,
   type TableName,
 } from "./records";
 export { speciesCatalog, type Species, type Water } from "./species";

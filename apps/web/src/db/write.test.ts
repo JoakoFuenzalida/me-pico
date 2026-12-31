@@ -20,6 +20,7 @@ const spot: Draft<"spots"> = {
   lat: -30,
   lng: -72,
   source: "pin",
+  accuracy_m: null,
   notes: "",
 };
 

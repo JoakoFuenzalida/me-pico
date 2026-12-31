@@ -1,4 +1,10 @@
-import { chileanDay, chileanTime, tripTimes, type Row } from "@me-pico/domain";
+import {
+  chileanDay,
+  chileanTime,
+  tripTimes,
+  type Draft,
+  type Row,
+} from "@me-pico/domain";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useState, type SubmitEvent } from "react";
 import { useNavigate, useParams } from "react-router";
@@ -14,15 +20,19 @@ import { NotFound } from "../NotFound";
 import { Screen } from "../Screen";
 import { keepStorage } from "../storage";
 import { texts } from "../texts";
-import { Choices } from "./Choices";
-import { DeleteButton, readForm, SaveFailed, yesNo } from "./form";
+import { Choices } from "../Choices";
+import { DeleteButton, readForm, SaveFailed, yesNo } from "../form";
+
+import { SpotFields, readSpot, type Point } from "../spots/SpotFields";
+import { listSpots } from "../db/spots";
 
 const OTHER = "other";
+const NEW_SPOT = "new";
 
 export function NewTrip() {
   return (
     <Screen title={texts.trip.newTitle}>
-      <TripForm save={(fields) => createTrip(db, fields)} />
+      <TripForm save={(fields, newSpot) => createTrip(db, fields, newSpot)} />
     </Screen>
   );
 }
@@ -38,8 +48,9 @@ export function EditTrip() {
     <Screen title={texts.trip.edit}>
       <TripForm
         trip={found.trip}
+        spot={found.spot}
         hasCatches={found.catches.length > 0}
-        save={(fields) => updateTrip(db, id, fields)}
+        save={(fields, newSpot) => updateTrip(db, id, fields, newSpot)}
       />
       <DeleteButton
         label={texts.trip.delete}
@@ -55,12 +66,17 @@ export function EditTrip() {
 
 function TripForm({
   trip,
+  spot,
   hasCatches = false,
   save,
 }: {
   trip?: Row<"trips">;
+  spot?: Row<"spots"> | undefined;
   hasCatches?: boolean;
-  save: (fields: TripFields) => Promise<Row<"trips">>;
+  save: (
+    fields: TripFields,
+    newSpot: Draft<"spots"> | null,
+  ) => Promise<Row<"trips">>;
 }) {
   const navigate = useNavigate();
   const [failed, setFailed] = useState(false);
@@ -74,6 +90,8 @@ function TripForm({
   const [hadBite, setHadBite] = useState(
     trip && (trip.had_bite ? "yes" : "no"),
   );
+  const [place, setPlace] = useState(trip?.spot_id ?? "");
+  const [point, setPoint] = useState<Point | null>(null);
   const start = trip ? new Date(trip.started_at) : openedAt;
 
   async function submit(event: SubmitEvent<HTMLFormElement>) {
@@ -81,12 +99,18 @@ function TripForm({
     const value = readForm(event);
     let saved: Row<"trips">;
     try {
-      saved = await save({
-        ...tripTimes(value("day"), value("start"), value("end") || null),
-        technique: technique === OTHER ? value("otherTechnique") : technique,
-        had_bite: hasCatches || hadBite === "yes",
-        notes: value("notes"),
-      });
+      saved = await save(
+        {
+          spot_id: place && place !== NEW_SPOT ? place : null,
+          ...tripTimes(value("day"), value("start"), value("end") || null),
+          technique: technique === OTHER ? value("otherTechnique") : technique,
+          had_bite: hasCatches || hadBite === "yes",
+          notes: value("notes"),
+        },
+        place === NEW_SPOT && point
+          ? { ...readSpot(value), ...point, notes: "" }
+          : null,
+      );
     } catch (error) {
       console.error(error);
       setFailed(true);
@@ -102,6 +126,7 @@ function TripForm({
     }
   }
 
+  const needsPoint = place === NEW_SPOT && !point;
   const canAddCatch = !trip && hadBite === "yes";
 
   return (
@@ -146,6 +171,12 @@ function TripForm({
           {texts.trip.endHint}
         </p>
       </div>
+      <PlaceField current={spot} value={place} onChange={setPlace} />
+      {place === NEW_SPOT && (
+        <div className="space-y-6 rounded-2xl bg-mist p-5">
+          <SpotFields point={point} onPoint={setPoint} />
+        </div>
+      )}
       {!hasCatches && (
         <Choices
           legend={texts.trip.hadBite}
@@ -186,27 +217,67 @@ function TripForm({
           <textarea
             name="notes"
             rows={3}
-            aria-describedby="notes-hint"
             defaultValue={trip?.notes}
             className="mt-1 field font-normal"
           />
         </label>
-        <p id="notes-hint" className="mt-2 text-base">
-          {texts.trip.notesHint}
-        </p>
       </div>
+      {needsPoint && <p>{texts.trip.needsPoint}</p>}
       {failed && <SaveFailed />}
       {canAddCatch && (
-        <button type="submit" name="next" value="catch" className="btn w-full">
+        <button
+          type="submit"
+          name="next"
+          value="catch"
+          disabled={needsPoint}
+          className="btn w-full"
+        >
           {texts.trip.saveAndAddCatch}
         </button>
       )}
       <button
         type="submit"
+        disabled={needsPoint}
         className={`${canAddCatch ? "btn-plain" : "btn"} w-full`}
       >
         {texts.form.save}
       </button>
     </form>
+  );
+}
+
+function PlaceField({
+  current,
+  value,
+  onChange,
+}: {
+  /** Offered even if it was deleted, so editing the trip does not lose it. */
+  current: Row<"spots"> | undefined;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const spots = useLiveQuery(() => listSpots(db)) ?? [];
+  const isListed = spots.some((spot) => spot.id === current?.id);
+  const options = current && !isListed ? [current, ...spots] : spots;
+
+  return (
+    <label className="block font-bold">
+      {texts.trip.place}
+      <select
+        value={value}
+        onChange={(event) => {
+          onChange(event.target.value);
+        }}
+        className="mt-1 field font-normal"
+      >
+        <option value="">{texts.trip.noPlace}</option>
+        <option value={NEW_SPOT}>{texts.trip.newPlace}</option>
+        {options.map(({ id, name }) => (
+          <option key={id} value={id}>
+            {name}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }

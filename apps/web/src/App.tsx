@@ -8,16 +8,9 @@ import { EditCatch, NewCatch } from "./trips/CatchForm";
 import { EditTrip, NewTrip } from "./trips/TripForm";
 import { TripList } from "./trips/TripList";
 import { TripPage } from "./trips/TripPage";
+import { EditSpot, NewSpot } from "./spots/SpotForm";
+import { SpotList } from "./spots/SpotList";
 import { UpdatePrompt } from "./UpdatePrompt";
-
-function Spots() {
-  return (
-    <Screen title={texts.nav.spots}>
-      <p className="text-2xl leading-snug font-semibold">{texts.spots.empty}</p>
-      <p className="my-6">{texts.spots.privacy}</p>
-    </Screen>
-  );
-}
 
 function Gear() {
   return (
@@ -46,7 +39,9 @@ export function App() {
         <Route path="/salidas/:id/editar" element={<EditTrip />} />
         <Route path="/salidas/:tripId/capturas/nueva" element={<NewCatch />} />
         <Route path="/salidas/:tripId/capturas/:id" element={<EditCatch />} />
-        <Route path="/spots" element={<Spots />} />
+        <Route path="/spots" element={<SpotList />} />
+        <Route path="/spots/nuevo" element={<NewSpot />} />
+        <Route path="/spots/:id" element={<EditSpot />} />
         <Route path="/equipo" element={<Gear />} />
         <Route path="/ajustes" element={<Settings />} />
         <Route path="*" element={<NotFound />} />

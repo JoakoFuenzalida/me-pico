@@ -19,14 +19,26 @@ const base = z.object({
   deleted_at: instant.nullable(),
 });
 
+const spotKind = z.enum([
+  "pier",
+  "rocks",
+  "beach",
+  "river",
+  "lagoon",
+  "reservoir",
+  "boat",
+]);
+
+export type SpotKind = z.infer<typeof spotKind>;
+
 const spots = base.extend({
   name,
-  kind: z
-    .enum(["pier", "rocks", "beach", "river", "lagoon", "reservoir", "boat"])
-    .nullable(),
+  kind: spotKind.nullable(),
   lat: z.number().min(-90).max(90),
   lng: z.number().min(-180).max(180),
   source: z.enum(["gps", "pin"]),
+  /** How far off the GPS could be. Null for a pin. */
+  accuracy_m: positive.nullable(),
   notes: text,
 });
 

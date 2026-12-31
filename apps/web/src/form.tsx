@@ -1,5 +1,5 @@
 import { useState, type SubmitEvent } from "react";
-import { texts } from "../texts";
+import { texts } from "./texts";
 
 export const yesNo = [
   { value: "yes", label: texts.form.yes },
