@@ -1,4 +1,9 @@
-/** Every stored length or weight says where it came from. */
-export type MeasureSource = "measured" | "estimated";
-
 export { chileanDay, fichaCode } from "./ficha";
+export {
+  recordSchemas,
+  type Draft,
+  type MeasureSource,
+  type RecordSchemas,
+  type Row,
+  type TableName,
+} from "./records";
