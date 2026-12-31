@@ -8,3 +8,4 @@ export {
   type Row,
   type TableName,
 } from "./records";
+export { speciesCatalog, type Species, type Water } from "./species";
