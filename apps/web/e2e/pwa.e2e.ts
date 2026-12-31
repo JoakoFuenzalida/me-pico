@@ -14,10 +14,12 @@ test("opens in airplane mode, even on a route it never visited", async ({
   await context.setOffline(true);
 
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Me Picó" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Salidas" })).toBeVisible();
 
   await page.goto("/salidas/creada-sin-senal");
-  await expect(page.getByRole("heading", { name: "Me Picó" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "No encontramos esta página" }),
+  ).toBeVisible();
 });
 
 test("the browser finds nothing that blocks installing", async ({

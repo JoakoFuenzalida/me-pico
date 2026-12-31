@@ -1,81 +1,43 @@
-:root {
-  --deep: #0b3c49;
-  --foam: #f7f3e8;
-  --float: #ef4b3f;
+@import "tailwindcss";
 
-  color: var(--deep);
-  background: var(--foam);
-  font:
-    1.125rem/1.5 system-ui,
-    sans-serif;
+@theme {
+  --color-*: initial;
+  --color-white: #fff;
+  /* Water in shade: text and the bottom bar. 11:1 or more on white and mist. */
+  --color-deep: #0b3c49;
+  --color-mist: #e4eff1;
+  /* The bobber. For what is active or needs attention, never for body text. */
+  --color-float: #ef4b3f;
+
+  /* Drawn to tell similar letters and numbers apart, which helps in full sun. */
+  --font-sans: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
+
+  --animate-dip: dip 600ms ease-out;
+
+  @keyframes dip {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    30% {
+      transform: translateY(12px);
+    }
+    65% {
+      transform: translateY(-3px);
+    }
+  }
 }
 
-body {
-  margin: 0;
+@layer base {
+  html {
+    @apply bg-white text-lg text-deep;
+  }
+
+  :focus-visible {
+    @apply outline-3 outline-offset-2 outline-float;
+  }
 }
 
-main {
-  box-sizing: border-box;
-  min-height: 100dvh;
-  max-width: 32rem;
-  margin-inline: auto;
-  padding: max(1.5rem, env(safe-area-inset-top)) 1.5rem
-    max(1.5rem, env(safe-area-inset-bottom));
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-
-main img {
-  border-radius: 1.25rem;
-}
-
-h1 {
-  margin: 1.5rem 0 0;
-  font-size: 3rem;
-  line-height: 1;
-}
-
-.tagline {
-  font-size: 1.375rem;
-  font-weight: 600;
-}
-
-.update {
-  position: fixed;
-  inset: auto 1rem max(1rem, env(safe-area-inset-bottom));
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.5rem;
-  padding: 0.75rem 0.75rem 0.75rem 1rem;
-  border-radius: 1rem;
-  color: var(--foam);
-  background: var(--deep);
-}
-
-.update span {
-  flex: 1 1 12rem;
-}
-
-button {
-  min-height: 3rem;
-  padding-inline: 1.25rem;
-  border: 0;
-  border-radius: 0.75rem;
-  font: inherit;
-  font-weight: 600;
-  color: var(--deep);
-  background: var(--foam);
-}
-
-button.quiet {
-  color: inherit;
-  background: transparent;
-}
-
-button:focus-visible {
-  outline: 3px solid var(--float);
-  outline-offset: 2px;
+@utility btn {
+  @apply inline-flex min-h-13 items-center justify-center rounded-xl bg-deep px-6 font-bold text-white;
 }
