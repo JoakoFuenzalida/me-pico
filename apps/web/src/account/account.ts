@@ -4,6 +4,7 @@ import {
   type SupabaseClient,
 } from "@supabase/supabase-js";
 import type { LocalDatabase } from "../db/database";
+import { photosToUpload } from "../db/photos";
 import type { texts } from "../texts";
 
 export type SignInProblem = keyof typeof texts.account.problems;
@@ -56,13 +57,8 @@ export async function isSessionExpired({
 }
 
 /** What would be lost by emptying the phone now. */
-export function countNotInCloud(db: LocalDatabase): Promise<number> {
-  return db.transaction("r", db.pending, db.photos, async () => {
-    const pending = await db.pending.toArray();
-    const rows = new Set(pending.map(({ id }) => id));
-    const pictures = await db.photos
-      .filter((photo) => !photo.deleted_at && !photo.uploaded_at)
-      .primaryKeys();
-    return new Set([...rows, ...pictures]).size;
-  });
+export async function countNotInCloud(db: LocalDatabase): Promise<number> {
+  const rows = await db.pending.toArray();
+  const pictures = await photosToUpload(db);
+  return new Set([...rows, ...pictures].map(({ id }) => id)).size;
 }

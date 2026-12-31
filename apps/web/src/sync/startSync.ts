@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { liveQuery } from "dexie";
 import type { LocalDatabase } from "../db/database";
 import { download } from "./download";
+import { hasPhotosToSend, syncPhotos } from "./photos";
 import type { SyncResult } from "./session";
 import { upload } from "./upload";
 
@@ -22,11 +23,15 @@ export function startSync(db: LocalDatabase, cloud: SupabaseClient): void {
   /** Up first: what is pending here is settled before looking at what came from elsewhere. */
   const run = async (): Promise<SyncResult> => {
     const uploaded = await upload(db, cloud);
-    if (uploaded !== "done" || !wantsDownload) return uploaded;
+    if (uploaded !== "done") return uploaded;
+    // Before sending a photo, look if it was deleted in another phone.
+    if (await hasPhotosToSend(db)) wantsDownload = true;
+    if (!wantsDownload) return "done";
     wantsDownload = false;
-    const downloaded = await download(db, cloud);
-    if (downloaded !== "done") wantsDownload = true;
-    return downloaded;
+    let result = await download(db, cloud);
+    if (result === "done") result = await syncPhotos(db, cloud);
+    if (result !== "done") wantsDownload = true;
+    return result;
   };
 
   const sync = () => {

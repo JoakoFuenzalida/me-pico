@@ -1,6 +1,6 @@
 import type { Row } from "@me-pico/domain";
-import type { LocalDatabase } from "./database";
-import { create, remove } from "./write";
+import type { LocalDatabase, PhotoFile } from "./database";
+import { create, remove, update } from "./write";
 
 /** A picture ready to keep: small, and without its location. */
 export interface NewPhoto {
@@ -84,5 +84,51 @@ export function deletePhoto(db: LocalDatabase, id: string): Promise<void> {
   return db.transaction("rw", tables, async () => {
     await remove(db, "photos", id);
     await db.photo_files.delete(id);
+  });
+}
+
+/** Those only this phone has. `uploaded_at` says that the picture is in the cloud. */
+export function photosToUpload(db: LocalDatabase): Promise<PhotoFile[]> {
+  return db.transaction("r", db.photos, db.photo_files, async () => {
+    const photos = await db.photos
+      .filter((photo) => !photo.deleted_at && !photo.uploaded_at)
+      .primaryKeys();
+    const files = await db.photo_files.bulkGet(photos);
+    return files.filter((file) => file !== undefined);
+  });
+}
+
+/** Deleted ones whose picture still takes up space in the cloud. */
+export function photosToDiscard(db: LocalDatabase): Promise<string[]> {
+  return db.photos
+    .filter((photo) => Boolean(photo.deleted_at && photo.uploaded_at))
+    .primaryKeys();
+}
+
+export function markInCloud(
+  db: LocalDatabase,
+  id: string,
+  isThere: boolean,
+): Promise<void> {
+  return db.transaction("rw", tables, async () => {
+    // The phone could have been emptied meanwhile.
+    if (!(await db.photos.get(id))) return;
+    const uploaded_at = isThere ? new Date().toISOString() : null;
+    await update(db, "photos", id, { uploaded_at });
+    await db.photo_files.update(id, (file) => {
+      delete file.error;
+    });
+  });
+}
+
+/** One that came from the cloud, to see it later without signal. */
+export function keepPicture(
+  db: LocalDatabase,
+  id: string,
+  blob: Blob,
+): Promise<void> {
+  return db.transaction("rw", tables, async () => {
+    const photo = await db.photos.get(id);
+    if (photo && !photo.deleted_at) await db.photo_files.put({ id, blob });
   });
 }

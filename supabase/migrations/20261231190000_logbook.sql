@@ -234,7 +234,7 @@ begin
 end;
 $$;
 
--- Photos: a private bucket, with a folder per person: {owner_id}/{photo_id}.webp
+-- Photos: a private bucket, with a folder per person: {owner_id}/{photo_id}
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('photos', 'photos', false, 5 * 1024 * 1024, array['image/webp', 'image/jpeg']);
 

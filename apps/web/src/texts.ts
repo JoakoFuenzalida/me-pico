@@ -128,6 +128,10 @@ export const texts = {
     changePhoto: "Cambiar",
     removePhoto: "Quitar",
     photoOf: (name: string) => `Foto de ${name}`,
+    photoComing: "Bajando la foto…",
+    photoInCloud:
+      "Esta foto está en la nube. Vas a poder verla cuando tengas señal.",
+    photoElsewhere: "Esta foto todavía no sube desde el otro celular.",
     photoHint: "Se guarda más liviana y sin la ubicación.",
     preparingPhoto: "Preparando la foto…",
     photoFailed: "No se pudo leer esa foto. Prueba con otra.",
@@ -340,8 +344,7 @@ export const texts = {
     signIn: "Entrar",
     signingIn: "Entrando…",
     signedInAs: (email: string) => `Entraste como ${email}.`,
-    backup:
-      "Lo que registras se sube solo cuando hay señal. Las fotos todavía no: siguen solo en este celular.",
+    backup: "Lo que registras se sube solo cuando hay señal, con sus fotos.",
     expired:
       "Tu sesión venció. Puedes seguir registrando. Entra de nuevo cuando tengas señal.",
     problems: {

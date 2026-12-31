@@ -128,7 +128,7 @@ sequenceDiagram
 8. **Bajar es incremental**, por un número de revisión (`rev`) que asigna la nube. El celular recuerda hasta dónde vio en cada tabla. Primero sube lo suyo y después baja. Una fila que no entiende, de una versión más nueva de la app, se vuelve a pedir hasta que se actualice. Se repite un tramo chico de revisiones ya vistas, porque dos transacciones simultáneas pueden confirmarse en desorden. Repetir es inofensivo.
 9. **Una sola sincronización a la vez**, con Web Locks, aunque haya dos pestañas abiertas.
 10. **Error de red o de servidor:** se reintenta con espera creciente. **Rechazo de datos:** la marca guarda el error, no traba al resto y se reintenta al abrir la app o al editar.
-11. **Las fotos van aparte.** Se comprimen en el celular, suben a `{owner_id}/{photo_id}.webp` y se bajan solo al mirarlas.
+11. **Las fotos van aparte.** Se comprimen en el celular, suben a `{owner_id}/{photo_id}` después de los datos, y se bajan solo al mirarlas. La que se bajó queda en el celular. `uploaded_at` dice que la imagen está en la nube: si se borra la foto, la imagen también se borra de allá y vuelve a quedar vacío.
 
 ### Cambios de esquema
 

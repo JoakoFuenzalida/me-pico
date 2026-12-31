@@ -3,6 +3,11 @@ import type { Page } from "@playwright/test";
 const CLOUD = "https://cloud.test";
 const user = { id: "00000000-0000-4000-8000-000000000001", aud: "" };
 export const email = "ana@example.com";
+/** A 1 x 1 picture. */
+export const PIXEL = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+  "base64",
+);
 const headers = { "access-control-allow-origin": "*" };
 
 /** Answers for the cloud: only one password is right, refreshing never works, and any row gets in and stays. */
@@ -18,6 +23,16 @@ export async function fakeCloud(page: Page, expires_in = 3600) {
           "access-control-allow-headers": "*, authorization",
         },
       });
+      return;
+    }
+    if (request.url().includes("/storage/")) {
+      if (cloud.isDown) await route.fulfill({ status: 503, headers, json: {} });
+      else if (request.method() === "GET")
+        await route.fulfill({ headers, body: PIXEL, contentType: "image/png" });
+      else {
+        cloud.received.push("a picture");
+        await route.fulfill({ headers, json: { Id: "", Key: "" } });
+      }
       return;
     }
     const table = /rest\/v1\/(\w+)/.exec(request.url())?.[1];
