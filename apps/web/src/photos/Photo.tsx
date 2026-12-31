@@ -1,6 +1,8 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { cloud } from "../account/cloud";
 import { db } from "../db";
+import { downloadPhoto } from "../sync/photos";
 import { texts } from "../texts";
 import { preparePhoto, type PreparedPhoto } from "./preparePhoto";
 
@@ -28,7 +30,7 @@ function Picture({
   );
 }
 
-/** A photo kept in this phone, if there is one. */
+/** The photo, from this phone or from the cloud, if there is one. */
 export function SavedPhoto({
   id,
   alt,
@@ -38,14 +40,62 @@ export function SavedPhoto({
   alt: string;
   className?: string;
 }) {
-  const file = useLiveQuery(
-    () => (id ? db.photo_files.get(id) : undefined),
+  const saved = useLiveQuery(
+    async () =>
+      id && {
+        id,
+        file: await db.photo_files.get(id),
+        row: await db.photos.get(id),
+      },
     [id],
   );
+  if (!saved || !saved.row) return null;
+  if (saved.file)
+    return (
+      <Picture
+        blob={saved.file.blob}
+        alt={alt}
+        {...(className && { className })}
+      />
+    );
+  if (saved.row.uploaded_at) return <CloudPhoto key={saved.id} id={saved.id} />;
+  return <NoPicture>{texts.catches.photoElsewhere}</NoPicture>;
+}
+
+/** Brings it from the cloud. Once kept in this phone, `SavedPhoto` shows it. */
+function CloudPhoto({ id }: { id: string }) {
+  const [failed, setFailed] = useState(!cloud);
+
+  useEffect(() => {
+    if (!cloud) return;
+    const source = cloud;
+    let isCurrent = true;
+    const bring = async () => {
+      setFailed(false);
+      const arrived = await downloadPhoto(db, source, id).catch(() => false);
+      if (isCurrent) setFailed(!arrived);
+    };
+    void bring();
+    const retry = () => void bring();
+    window.addEventListener("online", retry);
+    return () => {
+      isCurrent = false;
+      window.removeEventListener("online", retry);
+    };
+  }, [id]);
+
   return (
-    file && (
-      <Picture blob={file.blob} alt={alt} {...(className && { className })} />
-    )
+    <NoPicture>
+      {failed ? texts.catches.photoInCloud : texts.catches.photoComing}
+    </NoPicture>
+  );
+}
+
+function NoPicture({ children }: { children: string }) {
+  return (
+    <span className="flex min-h-40 items-center justify-center rounded-xl bg-mist p-4 text-center">
+      {children}
+    </span>
   );
 }
 

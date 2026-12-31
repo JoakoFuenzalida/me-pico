@@ -16,6 +16,8 @@ export interface PhotoFile {
   /** The id of its `photos` row. */
   id: string;
   blob: Blob;
+  /** Why the cloud turned it down. */
+  error?: string;
 }
 
 /** Whose data this phone holds. At most one row. */

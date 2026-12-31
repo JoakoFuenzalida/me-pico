@@ -9,9 +9,9 @@ type Send = () => Promise<Response>;
 export interface TestPhone {
   db: LocalDatabase;
   cloud: SupabaseClient;
-  /** What happens to the next requests for rows. Each one is used once. */
+  /** What happens to the next requests for rows or photos. Each one is used once. */
   network: ((send: Send) => Promise<Response>)[];
-  /** How many requests for rows it made. */
+  /** How many of those it made. */
   requests: number;
 }
 
@@ -20,7 +20,7 @@ export async function openPhone(person: Person): Promise<TestPhone> {
   const { cloud } = phone((input, init) => {
     const send = () => fetch(input, init);
     const url = input instanceof Request ? input.url : input.toString();
-    if (!url.includes("/rest/")) return send();
+    if (!/\/(rest|storage)\//.test(url)) return send();
     opened.requests += 1;
     return (opened.network.shift() ?? passes)(send);
   });

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { fakeCloud, signIn } from "./fakeCloud";
+import { fakeCloud, PIXEL, signIn } from "./fakeCloud";
 
 async function logTrip(page: Page) {
   await page.goto("/salidas/nueva");
@@ -63,4 +63,52 @@ test("if the cloud is down, it tries again after a while", async ({ page }) => {
       return cloud.received;
     })
     .toEqual(["trips"]);
+});
+
+test("a photo goes up, and is brought back only when looked at", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["geolocation"]);
+  await context.setGeolocation({ latitude: -30, longitude: -75, accuracy: 5 });
+  const cloud = await fakeCloud(page);
+  // Not the one on the map.
+  const inList = page
+    .getByRole("listitem")
+    .getByRole("link", { name: "Roca inventada" });
+  await page.goto("/spots/nuevo");
+  await page.getByRole("button", { name: "Marcar donde estoy" }).click();
+  await page.getByLabel("Nombre").fill("Roca inventada");
+  await page.getByRole("button", { name: "Guardar" }).click();
+  await page
+    .locator("input[type=file]")
+    .setInputFiles({ name: "a.png", mimeType: "image/png", buffer: PIXEL });
+  const photo = page.getByRole("img", { name: /Roca inventada/ });
+  await expect(photo).toBeVisible();
+
+  await page.getByRole("link", { name: "Ajustes" }).click();
+  await signIn(page, "correcta");
+  // The row goes again, now saying that its picture is there.
+  await expect
+    .poll(() => cloud.received)
+    .toEqual(["spots", "photos", "a picture", "photos"]);
+
+  await page.getByRole("button", { name: "Cerrar sesión" }).click();
+  await expect(page.getByText("vuelve cuando entres")).toBeVisible();
+  await page.getByRole("button", { name: "Sí, borrar" }).click();
+  await signIn(page, "correcta");
+  await page.getByRole("link", { name: "Spots", exact: true }).click();
+  await expect(inList).toBeVisible();
+
+  await context.setOffline(true);
+  // What the test answers would arrive even offline.
+  cloud.isDown = true;
+  await inList.click();
+  await expect(page.getByText("Esta foto está en la nube")).toBeVisible();
+  cloud.isDown = false;
+  await context.setOffline(false);
+  await expect(photo).toBeVisible();
+  await context.setOffline(true);
+  await page.reload();
+  await expect(photo).toBeVisible();
 });
