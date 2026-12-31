@@ -31,7 +31,11 @@ export const texts = {
     whichTechnique: "¿Cuál?",
     hadBite: "¿Hubo pique?",
     notes: "Notas",
-    notesHint: "Mientras no puedas marcar spots, anota aquí el lugar.",
+    place: "Lugar",
+    noPlace: "Sin anotar",
+    newPlace: "Spot nuevo, donde estoy",
+    needsPoint:
+      "Falta marcar el punto del spot nuevo. Si no puedes, deja el lugar sin anotar.",
     saveAndAddCatch: "Guardar y agregar captura",
     delete: "Borrar salida",
     confirmDelete: "¿Borrar esta salida? También se borran sus capturas.",
@@ -103,6 +107,40 @@ export const texts = {
   spots: {
     empty: "Aquí vas a marcar tus spots, con el GPS o con un pin en el mapa.",
     privacy: "Parten privados: solo los ves tú.",
+    add: "Marcar spot",
+    newTitle: "Nuevo spot",
+    editTitle: "Editar spot",
+    name: "Nombre",
+    kind: "Tipo",
+    kinds: {
+      pier: "Muelle",
+      rocks: "Rocas",
+      beach: "Playa",
+      river: "Río",
+      lagoon: "Laguna",
+      reservoir: "Embalse",
+      boat: "Embarcado",
+    },
+    notes: "Notas",
+    notesHint:
+      "Lo que sirve saber la próxima vez, como dónde pararse o con qué marea.",
+    locate: "Marcar donde estoy",
+    locateAgain: "Marcar de nuevo",
+    searching:
+      "Buscando tu ubicación. Sin señal puede tardar un par de minutos, y a cielo abierto anda mejor.",
+    needsPoint: "Para guardar falta marcar el punto.",
+    improving: "Afinando el punto…",
+    marked: "Punto marcado",
+    accuracy: (meters: string) => `Precisión: ${meters} m`,
+    imprecise:
+      "Es poco preciso. Muévete a un lugar despejado y márcalo de nuevo.",
+    denied:
+      "La app no tiene permiso para ver tu ubicación. Actívalo en los permisos del sitio y vuelve a intentar.",
+    unavailable:
+      "No se pudo obtener tu ubicación. Revisa que el GPS esté prendido y vuelve a intentar.",
+    delete: "Borrar spot",
+    confirmDelete:
+      "¿Borrar este spot de tu lista? Las salidas que hiciste ahí conservan su nombre.",
   },
   gear: {
     empty:

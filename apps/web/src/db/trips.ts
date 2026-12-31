@@ -13,7 +13,7 @@ import { create, remove, update } from "./write";
 /** What the trip form fills in. The code comes from the day. */
 export type TripFields = Pick<
   Draft<"trips">,
-  "started_at" | "ended_at" | "technique" | "had_bite" | "notes"
+  "spot_id" | "started_at" | "ended_at" | "technique" | "had_bite" | "notes"
 >;
 
 export function listTrips(db: LocalDatabase): Promise<Row<"trips">[]> {
@@ -29,6 +29,8 @@ export interface TripWithCatches {
   catches: Row<"catches">[];
   /** By the id of their catch. */
   photos: Map<string, Row<"photos">>;
+  /** Even if it was deleted later: the trip still happened there. */
+  spot: Row<"spots"> | undefined;
 }
 
 /** Latest trips first, each with its catches in order. */
@@ -40,6 +42,7 @@ export async function listTripsWithCatches(
     trips.map(async (trip) => ({
       trip,
       catches: await listCatches(db, trip.id),
+      spot: await spotOf(db, trip),
     })),
   );
 }
@@ -55,7 +58,11 @@ export async function findTripWithCatches(
     db,
     catches.map((fish) => fish.id),
   );
-  return { trip, catches, photos };
+  return { trip, catches, photos, spot: await spotOf(db, trip) };
+}
+
+function spotOf(db: LocalDatabase, trip: Row<"trips">) {
+  return trip.spot_id ? db.spots.get(trip.spot_id) : undefined;
 }
 
 export async function findTrip(
@@ -69,15 +76,25 @@ export async function findTrip(
 export function createTrip(
   db: LocalDatabase,
   fields: TripFields,
+  newSpot?: Draft<"spots"> | null,
 ): Promise<Row<"trips">> {
-  return db.transaction("rw", ["trips", "pending"], async () =>
+  return db.transaction("rw", ["trips", "spots", "pending"], async () =>
     create(db, "trips", {
-      ...fields,
+      ...(await withSpot(db, fields, newSpot)),
       code: await nextCode(db, fields.started_at),
-      spot_id: null,
       setup_id: null,
     }),
   );
+}
+
+/** A spot marked from the trip form is saved with the trip, or not at all. */
+async function withSpot(
+  db: LocalDatabase,
+  fields: TripFields,
+  newSpot: Draft<"spots"> | null | undefined,
+): Promise<TripFields> {
+  if (!newSpot) return fields;
+  return { ...fields, spot_id: (await create(db, "spots", newSpot)).id };
 }
 
 /** Catches move along when the trip changes day, and they imply there was a bite. */
@@ -85,28 +102,33 @@ export function updateTrip(
   db: LocalDatabase,
   id: string,
   fields: TripFields,
+  newSpot?: Draft<"spots"> | null,
 ): Promise<Row<"trips">> {
-  return db.transaction("rw", ["trips", "catches", "pending"], async () => {
-    const before = await db.trips.get(id);
-    if (!before) throw new Error(`No trip with id ${id}`);
-    const from = new Date(before.started_at);
-    const to = new Date(fields.started_at);
-    const sameDay = chileanDay(from) === chileanDay(to);
-    const catches = await listCatches(db, id);
-    if (!sameDay) {
-      for (const fish of catches) {
-        const caught_at = moveWithTrip(new Date(fish.caught_at), from, to);
-        await update(db, "catches", fish.id, {
-          caught_at: caught_at.toISOString(),
-        });
+  return db.transaction(
+    "rw",
+    ["trips", "catches", "spots", "pending"],
+    async () => {
+      const before = await db.trips.get(id);
+      if (!before) throw new Error(`No trip with id ${id}`);
+      const from = new Date(before.started_at);
+      const to = new Date(fields.started_at);
+      const sameDay = chileanDay(from) === chileanDay(to);
+      const catches = await listCatches(db, id);
+      if (!sameDay) {
+        for (const fish of catches) {
+          const caught_at = moveWithTrip(new Date(fish.caught_at), from, to);
+          await update(db, "catches", fish.id, {
+            caught_at: caught_at.toISOString(),
+          });
+        }
       }
-    }
-    return update(db, "trips", id, {
-      ...fields,
-      had_bite: fields.had_bite || catches.length > 0,
-      code: sameDay ? before.code : await nextCode(db, fields.started_at),
-    });
-  });
+      return update(db, "trips", id, {
+        ...(await withSpot(db, fields, newSpot)),
+        had_bite: fields.had_bite || catches.length > 0,
+        code: sameDay ? before.code : await nextCode(db, fields.started_at),
+      });
+    },
+  );
 }
 
 /** Deletes the trip with its catches and their photos, all or nothing. */

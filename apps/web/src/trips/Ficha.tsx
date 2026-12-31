@@ -7,12 +7,14 @@ export function Ficha({
   trip,
   fish,
   photo,
+  spot,
 }: {
   trip: Row<"trips">;
   fish: Row<"catches"> | null;
   photo?: Row<"photos"> | undefined;
+  spot: Row<"spots"> | undefined;
 }) {
-  const values = fichaValues(trip, fish, photo);
+  const values = fichaValues(trip, fish, photo, spot);
   return (
     <dl className="space-y-3">
       {FICHA_FIELDS.map((field) => {

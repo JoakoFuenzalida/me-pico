@@ -23,9 +23,9 @@ export function TripList() {
       </Link>
       {trips && trips.length > 0 && (
         <ul className="mt-6 divide-y-2 divide-mist">
-          {trips.map(({ trip, catches }) => (
+          {trips.map(({ trip, catches, spot }) => (
             <li key={trip.id}>
-              <TripItem trip={trip} catches={catches} />
+              <TripItem trip={trip} catches={catches} spot={spot} />
             </li>
           ))}
         </ul>
@@ -39,7 +39,7 @@ export function TripList() {
   );
 }
 
-function TripItem({ trip, catches }: Omit<TripWithCatches, "photos">) {
+function TripItem({ trip, catches, spot }: Omit<TripWithCatches, "photos">) {
   const bite = trip.had_bite ? texts.trips.bite : texts.trips.noBite;
   const details = [
     tripHours(trip),
@@ -52,6 +52,7 @@ function TripItem({ trip, catches }: Omit<TripWithCatches, "photos">) {
       <span className="block text-xl font-bold first-letter:uppercase">
         {longDay(trip.started_at)}
       </span>
+      {spot && <span className="block">{spot.name}</span>}
       <span className="block">{details.filter(Boolean).join(", ")}</span>
       {catches.length > 0 && (
         <span className="block font-bold">

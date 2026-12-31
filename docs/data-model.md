@@ -48,6 +48,7 @@ erDiagram
     float8 lng
     geography location "calculada"
     text source "gps o pin"
+    numeric accuracy_m "precision del GPS"
     text notes
   }
   trips {
@@ -140,7 +141,7 @@ erDiagram
 ### Reglas
 
 - **Salida sin captura:** `trips` sin filas en `catches`. "Captura: sí/no" se calcula, no se guarda. `had_bite` sí se guarda. Si hay capturas, hubo pique.
-- **Un spot por salida**, nuevo o ya guardado. Cambiar de lugar es otra salida. *Supuesto por confirmar.* `spot_id` puede quedar vacío para registrar primero y ubicar después.
+- **Un spot por salida**, nuevo o ya guardado. Cambiar de lugar es otra salida. *Supuesto por confirmar.* `spot_id` puede quedar vacío para registrar primero y ubicar después. Si se borra un spot, sus salidas siguen apuntando a él y conservan su nombre.
 - **Varios peces iguales en un registro:** `quantity`. El largo y el peso son los del ejemplar más grande. Si unos se devolvieron y otros no, son dos registros.
 - **Especie fuera del catálogo:** `species_id` vacío y el nombre en `species_other`. Nunca se bloquea un registro por falta de catálogo.
 - **Medido o estimado:** `length_source` y `weight_source` valen `measured` o `estimated`. Si hay medida, el origen es obligatorio.

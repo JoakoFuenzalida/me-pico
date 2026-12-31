@@ -74,12 +74,13 @@ export function fichaValues(
   trip: Row<"trips">,
   fish: Row<"catches"> | null,
   photo: Row<"photos"> | undefined,
+  spot: Row<"spots"> | undefined,
 ): Partial<Record<FichaField, string>> {
   const when = fish?.caught_at ?? trip.started_at;
   return {
     code: trip.code,
     when: dayAndTime(new Date(when)),
-    place: "",
+    place: spot?.name ?? "",
     caught: yesOrNo(fish !== null),
     setup: "",
     lure: "",

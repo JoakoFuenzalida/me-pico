@@ -16,7 +16,7 @@ export function TripPage() {
 
   if (found === undefined) return null;
   if (found === null) return <NotFound />;
-  const { trip, catches, photos } = found;
+  const { trip, catches, photos, spot } = found;
   const bite = trip.had_bite ? texts.trips.bite : texts.trips.noBite;
 
   return (
@@ -24,6 +24,7 @@ export function TripPage() {
       <p className="text-xl font-bold first-letter:uppercase">
         {longDay(trip.started_at)}
       </p>
+      {spot && <p className="font-bold">{spot.name}</p>}
       <p>
         {[tripHours(trip), trip.technique, bite].filter(Boolean).join(", ")}
       </p>
@@ -42,7 +43,7 @@ export function TripPage() {
       </h2>
       {catches.length === 0 && (
         <div className="rounded-2xl bg-mist p-5">
-          <Ficha trip={trip} fish={null} />
+          <Ficha trip={trip} fish={null} spot={spot} />
         </div>
       )}
       <div className="space-y-3">
@@ -66,7 +67,12 @@ export function TripPage() {
                 id={photos.get(fish.id)?.id}
                 alt={texts.catches.photoOf(catchName(fish))}
               />
-              <Ficha trip={trip} fish={fish} photo={photos.get(fish.id)} />
+              <Ficha
+                trip={trip}
+                fish={fish}
+                spot={spot}
+                photo={photos.get(fish.id)}
+              />
               <Link
                 to={`/salidas/${id}/capturas/${fish.id}`}
                 className="mt-2 btn-plain w-full"

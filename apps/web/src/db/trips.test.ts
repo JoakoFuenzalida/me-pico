@@ -1,4 +1,5 @@
 import "fake-indexeddb/auto";
+import type { Draft } from "@me-pico/domain";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import {
   createCatch,
@@ -8,6 +9,7 @@ import {
 } from "./catches";
 import { openDatabase, type LocalDatabase } from "./database";
 import type { NewPhoto } from "./photos";
+import { listSpots } from "./spots";
 import {
   createTrip,
   deleteTrip,
@@ -17,6 +19,7 @@ import {
   updateTrip,
   type TripFields,
 } from "./trips";
+import { remove } from "./write";
 
 let db: LocalDatabase;
 
@@ -26,6 +29,7 @@ beforeEach(() => {
 afterEach(() => db.delete());
 
 const morning: TripFields = {
+  spot_id: null,
   started_at: "2027-01-05T11:00:00.000Z",
   ended_at: null,
   technique: "Spinning",
@@ -137,4 +141,30 @@ test("deleting a trip deletes its catches and photos, and leaves the rest", asyn
   );
   expect(await db.photo_files.count()).toBe(0);
   expect((await db.catches.get(otherFish.id))?.deleted_at).toBeNull();
+});
+
+const rocks: Draft<"spots"> = {
+  name: "Roca inventada",
+  kind: "rocks",
+  lat: -30,
+  lng: -72,
+  source: "gps",
+  accuracy_m: 8,
+  notes: "",
+};
+
+test("a spot marked from the trip is saved with it, or not at all", async () => {
+  const { id } = await createTrip(db, morning, rocks);
+  expect((await findTripWithCatches(db, id))?.spot?.name).toBe(rocks.name);
+
+  const invalid = { ...morning, ended_at: "2027-01-05T10:00:00.000Z" };
+  await expect(createTrip(db, invalid, rocks)).rejects.toThrow();
+  expect(await listSpots(db)).toHaveLength(1);
+});
+
+test("a trip keeps its place after the spot is deleted", async () => {
+  const { id, spot_id } = await createTrip(db, morning, rocks);
+  await remove(db, "spots", spot_id ?? "");
+  expect(await listSpots(db)).toEqual([]);
+  expect((await findTripWithCatches(db, id))?.spot?.name).toBe(rocks.name);
 });

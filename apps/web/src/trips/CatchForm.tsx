@@ -21,11 +21,11 @@ import { NotFound } from "../NotFound";
 import { Screen } from "../Screen";
 import { keepStorage } from "../storage";
 import { texts } from "../texts";
-import { Choices } from "./Choices";
+import { Choices } from "../Choices";
 import { dayAndTime } from "./format";
 import { PhotoField } from "./Photo";
 import type { PreparedPhoto } from "./preparePhoto";
-import { DeleteButton, readForm, SaveFailed, yesNo } from "./form";
+import { DeleteButton, readForm, SaveFailed, yesNo } from "../form";
 
 const OTHER = "other";
 const DAY_MS = 86_400_000;
