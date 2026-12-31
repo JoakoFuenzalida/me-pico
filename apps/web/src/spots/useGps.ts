@@ -16,6 +16,8 @@ const IMPROVE_MS = 20_000;
 export function useGps(onFix: (fix: Fix) => void): {
   state: GpsState;
   start: () => void;
+  /** Forget the measuring in course, so it does not replace a point set by hand. */
+  cancel: () => void;
 } {
   const [state, setState] = useState<GpsState>("idle");
   const stop = useRef<() => void>(undefined);
@@ -63,5 +65,10 @@ export function useGps(onFix: (fix: Fix) => void): {
     setState("searching");
   }
 
-  return { state, start };
+  function cancel() {
+    stop.current?.();
+    setState("idle");
+  }
+
+  return { state, start, cancel };
 }

@@ -42,7 +42,7 @@ test("marks a new spot from the trip itself", async ({ page, context }) => {
   await context.grantPermissions(["geolocation"]);
   await context.setGeolocation({ ...point, accuracy: 5 });
   await page.goto("/salidas/nueva");
-  await page.getByLabel("Lugar").selectOption("Spot nuevo, donde estoy");
+  await page.getByLabel("Lugar").selectOption("Marcar un spot nuevo");
   await page.getByRole("button", { name: "Marcar donde estoy" }).click();
   await page.getByLabel("Nombre").fill("Playa inventada");
   await page.getByRole("radio", { name: "No", exact: true }).check();

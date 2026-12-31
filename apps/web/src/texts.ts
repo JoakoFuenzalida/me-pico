@@ -33,7 +33,7 @@ export const texts = {
     notes: "Notas",
     place: "Lugar",
     noPlace: "Sin anotar",
-    newPlace: "Spot nuevo, donde estoy",
+    newPlace: "Marcar un spot nuevo",
     needsPoint:
       "Falta marcar el punto del spot nuevo. Si no puedes, deja el lugar sin anotar.",
     saveAndAddCatch: "Guardar y agregar captura",
@@ -55,6 +55,28 @@ export const texts = {
       released: "Devuelto",
       photo: "Foto",
       notes: "Notas",
+    },
+  },
+  map: {
+    loading: "Cargando el mapa…",
+    failed: "No se pudo abrir el mapa. Puedes marcar el punto con el GPS.",
+    noBackground:
+      "No se pudo cargar el fondo del mapa. Sin señal, marca con el GPS.",
+    howToPick: "Mueve el mapa hasta que la punta del pin quede en tu spot.",
+    pick: "Poner el pin aquí",
+    zoomIn: "Acerca más el mapa",
+    /** What the map itself says. The keys are MapLibre's. */
+    locale: {
+      "AttributionControl.ToggleAttribution": "Créditos del mapa",
+      "Map.Title": "Mapa",
+      "NavigationControl.ZoomIn": "Acercar",
+      "NavigationControl.ZoomOut": "Alejar",
+      "CooperativeGesturesHandler.WindowsHelpText":
+        "Usa Ctrl y la rueda para acercar el mapa",
+      "CooperativeGesturesHandler.MacHelpText":
+        "Usa ⌘ y la rueda para acercar el mapa",
+      "CooperativeGesturesHandler.MobileHelpText":
+        "Usa dos dedos para mover el mapa",
     },
   },
   catches: {
@@ -132,6 +154,10 @@ export const texts = {
     improving: "Afinando el punto…",
     marked: "Punto marcado",
     accuracy: (meters: string) => `Precisión: ${meters} m`,
+    byHand: "A mano, en el mapa",
+    onMap: "Marcar en el mapa",
+    moveOnMap: "Mover en el mapa",
+    closeMap: "Cerrar el mapa",
     imprecise:
       "Es poco preciso. Muévete a un lugar despejado y márcalo de nuevo.",
     denied:
