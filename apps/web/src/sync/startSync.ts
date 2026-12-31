@@ -1,19 +1,33 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { liveQuery } from "dexie";
 import type { LocalDatabase } from "../db/database";
+import { download } from "./download";
+import type { SyncResult } from "./session";
 import { upload } from "./upload";
 
 const FIRST_WAIT_MS = 5_000;
 const LONGEST_WAIT_MS = 5 * 60_000;
 
 /**
- * Uploads when the app opens or comes back to the screen, when the signal returns, after each
- * save, and again a while after a failure. Not in the background: iPhone cannot.
+ * Uploads after each save. Uploads and downloads when the app opens or comes back to the
+ * screen, when the signal returns and after signing in. If it fails, again after a while.
+ * Not in the background: iPhone cannot.
  */
 export function startSync(db: LocalDatabase, cloud: SupabaseClient): void {
   let isWaiting = false;
+  let wantsDownload = true;
   let failures = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
+
+  /** Up first: what is pending here is settled before looking at what came from elsewhere. */
+  const run = async (): Promise<SyncResult> => {
+    const uploaded = await upload(db, cloud);
+    if (uploaded !== "done" || !wantsDownload) return uploaded;
+    wantsDownload = false;
+    const downloaded = await download(db, cloud);
+    if (downloaded !== "done") wantsDownload = true;
+    return downloaded;
+  };
 
   const sync = () => {
     if (isWaiting || !navigator.onLine) return;
@@ -22,8 +36,9 @@ export function startSync(db: LocalDatabase, cloud: SupabaseClient): void {
     void navigator.locks.request("me-pico-sync", async () => {
       isWaiting = false;
       clearTimeout(timer);
-      const result = await upload(db, cloud).catch((error: unknown) => {
+      const result = await run().catch((error: unknown) => {
         console.error(error);
+        wantsDownload = true;
         return "retry";
       });
       failures = result === "retry" ? failures + 1 : 0;
@@ -32,17 +47,26 @@ export function startSync(db: LocalDatabase, cloud: SupabaseClient): void {
       timer = setTimeout(sync, Math.min(wait, LONGEST_WAIT_MS));
     });
   };
+  const syncBothWays = () => {
+    wantsDownload = true;
+    sync();
+  };
 
-  window.addEventListener("online", sync);
+  window.addEventListener("online", syncBothWays);
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") sync();
+    if (document.visibilityState === "visible") syncBothWays();
   });
-  // Also runs at the start, and after signing in.
+
+  let owner: string | undefined;
   liveQuery(async () => ({
-    account: await db.account.count(),
+    account: await db.account.toCollection().first(),
     marks: await db.pending.toArray(),
   })).subscribe(({ account, marks }) => {
+    // When the app opens, and after signing in.
+    const isNew = account !== undefined && account.id !== owner;
+    owner = account?.id;
+    if (isNew) syncBothWays();
     // Those with an error wait for the next opening, or for an edit.
-    if (account > 0 && marks.some(({ error }) => !error)) sync();
+    else if (account && marks.some(({ error }) => !error)) sync();
   });
 }

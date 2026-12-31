@@ -23,6 +23,8 @@ export interface Account {
   /** Their id in the cloud. */
   id: string;
   email: string;
+  /** Per table, the last change of the cloud this phone has seen. */
+  seen?: Partial<Record<TableName, number>>;
 }
 
 export type LocalDatabase = Dexie & {
