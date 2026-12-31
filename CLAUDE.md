@@ -27,11 +27,11 @@ PWA de pesca recreativa en Chile: bitácora de salidas, spots, equipo y álbum d
 ## Reglas que no se rompen
 
 1. **Guardar nunca depende de la red.** Las pantallas leen y escriben en Dexie. Solo el motor de sync habla con las tablas de Supabase.
-2. **Dato y marca de pendiente, en la misma transacción.** Se escribe solo con `create`, `update` y `remove` de `apps/web/src/db/write.ts`. `settle` y `receive`, del mismo archivo, son solo para el motor de sync.
+2. **Dato y marca de pendiente, en la misma transacción.** Se escribe solo con `create`, `update` y `remove` de `apps/web/src/db/write.ts`. `settle` y `receive`, del mismo archivo, son solo para el motor de sync, y `restore` para importar un respaldo.
 3. **Los ids se crean en el celular.** Todo envío se puede repetir sin duplicar.
 4. **Borrar es `deleted_at`.**
 5. **RLS en toda tabla y bucket, con prueba** de que otro usuario no lee ni escribe.
-6. **Migraciones que solo agregan.** Hay celulares con versiones viejas y datos sin subir.
+6. **Migraciones que solo agregan.** Hay celulares con versiones viejas y datos sin subir. Una columna nueva también necesita valor por defecto al leer respaldos viejos (`packages/domain/src/backup.ts`).
 7. **Spots privados por defecto.** Compartido con amigos es el punto exacto. A un desconocido nunca le llega, tampoco por API.
 8. **Las normas avisan y no bloquean.** Siempre con fuente y fecha de revisión. La app nunca dice que algo es legal. Ante contradicción, la regla más estricta.
 9. **La ficha de bitácora respeta el orden de campos** de `docs/data-model.md`.
