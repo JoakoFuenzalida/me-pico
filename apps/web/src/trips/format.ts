@@ -23,6 +23,10 @@ export function longDay(instant: string): string {
   return fullDate.format(new Date(instant));
 }
 
+export function dayAndTime(instant: Date): string {
+  return `${shortDate.format(instant)}, ${chileanTime(instant)}`;
+}
+
 export function tripHours(trip: Row<"trips">): string {
   const start = chileanTime(new Date(trip.started_at));
   return trip.ended_at
@@ -69,11 +73,12 @@ const yesOrNo = (value: boolean) => (value ? texts.form.yes : texts.form.no);
 export function fichaValues(
   trip: Row<"trips">,
   fish: Row<"catches"> | null,
+  photo: Row<"photos"> | undefined,
 ): Partial<Record<FichaField, string>> {
   const when = fish?.caught_at ?? trip.started_at;
   return {
     code: trip.code,
-    when: `${shortDate.format(new Date(when))}, ${chileanTime(new Date(when))}`,
+    when: dayAndTime(new Date(when)),
     place: "",
     caught: yesOrNo(fish !== null),
     setup: "",
@@ -83,7 +88,7 @@ export function fichaValues(
       species: catchName(fish),
       size: catchSize(fish),
       released: yesOrNo(fish.released),
-      photo: "",
+      photo: photo?.original_name ?? "",
     }),
   };
 }

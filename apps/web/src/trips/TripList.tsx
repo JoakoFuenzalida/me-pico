@@ -39,7 +39,7 @@ export function TripList() {
   );
 }
 
-function TripItem({ trip, catches }: TripWithCatches) {
+function TripItem({ trip, catches }: Omit<TripWithCatches, "photos">) {
   const bite = trip.had_bite ? texts.trips.bite : texts.trips.noBite;
   const details = [
     tripHours(trip),

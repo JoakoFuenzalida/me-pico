@@ -15,12 +15,16 @@ import {
   updateCatch,
   type CatchFields,
 } from "../db/catches";
+import type { NewPhoto } from "../db/photos";
 import { findTrip, findTripWithCatches } from "../db/trips";
 import { NotFound } from "../NotFound";
 import { Screen } from "../Screen";
 import { keepStorage } from "../storage";
 import { texts } from "../texts";
 import { Choices } from "./Choices";
+import { dayAndTime } from "./format";
+import { PhotoField } from "./Photo";
+import type { PreparedPhoto } from "./preparePhoto";
 import { DeleteButton, readForm, SaveFailed, yesNo } from "./form";
 
 const OTHER = "other";
@@ -40,7 +44,7 @@ export function NewCatch() {
     <Screen title={texts.catches.newTitle}>
       <CatchForm
         trip={trip}
-        save={(fields) => createCatch(db, tripId, fields)}
+        save={(fields, photo) => createCatch(db, tripId, fields, photo)}
       />
     </Screen>
   );
@@ -60,7 +64,8 @@ export function EditCatch() {
       <CatchForm
         trip={trip}
         fish={fish}
-        save={(fields) => updateCatch(db, id, fields)}
+        photoId={found.photos.get(id)?.id}
+        save={(fields, photo) => updateCatch(db, id, fields, photo)}
       />
       <DeleteButton
         label={texts.catches.delete}
@@ -92,11 +97,13 @@ function isDuringTrip(trip: Row<"trips">, time: string): boolean {
 function CatchForm({
   trip,
   fish,
+  photoId,
   save,
 }: {
   trip: Row<"trips">;
   fish?: Row<"catches">;
-  save: (fields: CatchFields) => Promise<unknown>;
+  photoId?: string | undefined;
+  save: (fields: CatchFields, photo?: NewPhoto | null) => Promise<unknown>;
 }) {
   const navigate = useNavigate();
   const [failed, setFailed] = useState(false);
@@ -106,6 +113,9 @@ function CatchForm({
   const [speciesId, setSpeciesId] = useState(
     fish ? (fish.species_id ?? OTHER) : "",
   );
+  // Undefined while untouched: the catch keeps the photo it has.
+  const [photo, setPhoto] = useState<PreparedPhoto | null>();
+  const [preparing, setPreparing] = useState(false);
   const [quantity, setQuantity] = useState(fish?.quantity.toString() ?? "1");
 
   async function submit(event: SubmitEvent<HTMLFormElement>) {
@@ -113,21 +123,24 @@ function CatchForm({
     const value = readForm(event);
     const isOther = speciesId === OTHER;
     try {
-      await save({
-        caught_at: timeDuringTrip(
-          new Date(trip.started_at),
-          time,
-        ).toISOString(),
-        species_id: isOther ? null : speciesId,
-        species_other: isOther ? value("speciesOther") : null,
-        quantity: Number(quantity),
-        length_cm: toNumber(value("length")),
-        length_source: toSource(value("lengthSource")),
-        weight_g: toNumber(value("weight")),
-        weight_source: toSource(value("weightSource")),
-        released: value("released") === "yes",
-        notes: value("notes"),
-      });
+      await save(
+        {
+          caught_at: timeDuringTrip(
+            new Date(trip.started_at),
+            time,
+          ).toISOString(),
+          species_id: isOther ? null : speciesId,
+          species_other: isOther ? value("speciesOther") : null,
+          quantity: Number(quantity),
+          length_cm: toNumber(value("length")),
+          length_source: toSource(value("lengthSource")),
+          weight_g: toNumber(value("weight")),
+          weight_source: toSource(value("weightSource")),
+          released: value("released") === "yes",
+          notes: value("notes"),
+        },
+        photo,
+      );
     } catch (error) {
       console.error(error);
       setFailed(true);
@@ -233,6 +246,23 @@ function CatchForm({
         options={yesNo}
       />
       <div>
+        <PhotoField
+          savedId={photoId}
+          photo={photo}
+          preparing={preparing}
+          onPreparing={setPreparing}
+          onChange={setPhoto}
+        />
+        {photo?.takenAt && (
+          <PhotoTime
+            trip={trip}
+            takenAt={photo.takenAt}
+            time={time}
+            onUse={setTime}
+          />
+        )}
+      </div>
+      <div>
         <label className="block font-bold">
           {texts.catches.notes}
           <textarea
@@ -248,10 +278,49 @@ function CatchForm({
         </p>
       </div>
       {failed && <SaveFailed />}
-      <button type="submit" className="btn w-full">
+      {/* Saving before the photo is ready would leave it out. */}
+      <button type="submit" disabled={preparing} className="btn w-full">
         {texts.form.save}
       </button>
     </form>
+  );
+}
+
+/** Offers the photo's time for the catch, or says it does not fit the trip. */
+function PhotoTime({
+  trip,
+  takenAt,
+  time,
+  onUse,
+}: {
+  trip: Row<"trips">;
+  takenAt: Date;
+  time: string;
+  onUse: (time: string) => void;
+}) {
+  const photoTime = chileanTime(takenAt);
+  const inTrip = timeDuringTrip(new Date(trip.started_at), photoTime);
+  if (
+    inTrip.getTime() !== takenAt.getTime() ||
+    !isDuringTrip(trip, photoTime)
+  ) {
+    return (
+      <p className="mt-2 text-base">
+        {texts.catches.photoOutside(dayAndTime(takenAt))}
+      </p>
+    );
+  }
+  if (photoTime === time) return null;
+  return (
+    <button
+      type="button"
+      className="btn-plain w-full"
+      onClick={() => {
+        onUse(photoTime);
+      }}
+    >
+      {texts.catches.usePhotoTime(photoTime)}
+    </button>
   );
 }
 
