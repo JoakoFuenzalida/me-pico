@@ -6,7 +6,7 @@ Proyecto personal, sin fines de venta. En construcción: la app ya abre sin señ
 
 ## Correrla
 
-Con Node 22.13 o superior y pnpm:
+Con Node 22.22 o superior y pnpm:
 
 ```sh
 pnpm install
