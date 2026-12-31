@@ -1,0 +1,69 @@
+import { expect, test } from "@playwright/test";
+
+test("keeps gear in airplane mode, even with data missing", async ({
+  page,
+  context,
+}) => {
+  await page.goto("/equipo");
+  await page.waitForFunction(() => navigator.serviceWorker.controller);
+  await context.setOffline(true);
+  const save = page.getByRole("button", { name: "Guardar" });
+  const rods = page.getByRole("region", { name: "Cañas" });
+
+  await page.getByRole("link", { name: "Agregar caña" }).click();
+  await page.getByLabel("Nombre").fill("Caña inventada");
+  await save.click();
+  await expect(rods).toContainText("falta el rango de señuelo");
+
+  await rods.getByRole("link", { name: /Caña inventada/ }).click();
+  await page.getByLabel("Señuelo mínimo (g)").fill("40");
+  await page.getByLabel("Señuelo máximo (g)").fill("7,5");
+  await save.click();
+  await expect(page.getByRole("alert")).toContainText("no puede pesar más");
+  await page.getByLabel("Señuelo mínimo (g)").fill("0.4");
+  await save.click();
+  await expect(rods).toContainText("0,4 a 7,5 g");
+
+  await rods.getByRole("link", { name: /Caña inventada/ }).click();
+  await page.getByRole("button", { name: "Borrar caña" }).click();
+  await page.getByRole("button", { name: "Sí, borrar" }).click();
+  await expect(rods).toBeVisible();
+  await expect(rods).not.toContainText("Caña inventada");
+});
+
+test("keeps lines and leaders apart, and each kind of gear", async ({
+  page,
+}) => {
+  const save = page.getByRole("button", { name: "Guardar" });
+  await page.goto("/equipo/lideres/nuevo");
+  await page.getByLabel("Nombre").fill("Líder inventado");
+  await page.getByRole("radio", { name: "Fluorocarbono" }).check();
+  await page.getByLabel("Diámetro (mm)").fill("0,4");
+  await save.click();
+  await expect(page.getByRole("region", { name: "Líderes" })).toContainText(
+    "Fluorocarbono, 0,4 mm, falta la resistencia",
+  );
+  await expect(page.getByRole("region", { name: "Líneas" })).not.toContainText(
+    "Líder inventado",
+  );
+
+  await page.goto("/equipo/carretes/nuevo");
+  await page.getByLabel("Nombre").fill("Carrete inventado");
+  await page.getByLabel("Tamaño").fill("2000");
+  await page.getByLabel("Ratio").fill("5.2:1");
+  await page.getByLabel("Freno máximo (kg)").fill("8");
+  await save.click();
+  await expect(page.getByRole("region", { name: "Carretes" })).toContainText(
+    "tamaño 2000, 5.2:1, freno máximo 8 kg",
+  );
+
+  await page.goto("/equipo/senuelos/nuevo");
+  await page.getByLabel("Nombre").fill("Señuelo inventado");
+  await page.getByRole("radio", { name: "Jig", exact: true }).check();
+  await page.getByLabel("Peso (g)").fill("20");
+  await page.getByLabel("Color").fill("azul");
+  await save.click();
+  await expect(page.getByRole("region", { name: "Señuelos" })).toContainText(
+    "Jig, 20 g, azul",
+  );
+});

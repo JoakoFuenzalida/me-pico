@@ -128,6 +128,19 @@ const setups = base.extend({
 
 // Any gear figure may be unknown. The checks answer "I can't tell", never "it's fine".
 
+const lineMaterial = z.enum(["braid", "mono", "fluorocarbon"]);
+const lureKind = z.enum([
+  "soft",
+  "jighead",
+  "jig",
+  "minnow",
+  "spinner",
+  "other",
+]);
+
+export type LineMaterial = z.infer<typeof lineMaterial>;
+export type LureKind = z.infer<typeof lureKind>;
+
 const gear_rods = base
   .extend({
     name,
@@ -155,7 +168,7 @@ const gear_reels = base.extend({
 const gear_lines = base.extend({
   name,
   role: z.enum(["main", "leader"]),
-  material: text.nullable(),
+  material: lineMaterial.nullable(),
   diameter_mm: positive.nullable(),
   pe_rating: positive.nullable(),
   /** What the package says. */
@@ -167,7 +180,7 @@ const gear_lines = base.extend({
 
 const gear_lures = base.extend({
   name,
-  kind: text.nullable(),
+  kind: lureKind.nullable(),
   brand: text.nullable(),
   weight_g: positive.nullable(),
   length_cm: positive.nullable(),

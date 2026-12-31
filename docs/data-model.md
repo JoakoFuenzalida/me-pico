@@ -149,6 +149,7 @@ erDiagram
 - **Combos usados no cambian de piezas.** Se archivan y se duplican. Si no, cambiar la línea hoy reescribiría la historia.
 - **Resistencia real:** `rated_kg` es lo que dice el envase y `trusted_kg` lo que uno le cree. Las validaciones usan `trusted_kg` si existe.
 - **Una foto apunta a una captura o a un spot**, exactamente a uno. Por ahora la app guarda una por captura y las que se quieran por spot. La imagen vive en el celular en `photo_files`, con el mismo id que su fila en `photos`, y solo se escribe desde `apps/web/src/db/photos.ts`. Al borrar la foto, la imagen se elimina de verdad para liberar espacio y la fila queda con `deleted_at`.
+- **Valores cerrados del equipo:** `gear_lines.material` es `braid`, `mono` o `fluorocarbon`. `gear_lures.kind` es `soft`, `jighead`, `jig`, `minnow`, `spinner` u `other`. Vacío significa que no se sabe.
 - **Todo dato de equipo puede faltar.** Una caña sin rango conocido se guarda igual y la validación responde "no puedo revisarlo", nunca "está bien".
 
 ### Validaciones de equipo (`packages/domain`)

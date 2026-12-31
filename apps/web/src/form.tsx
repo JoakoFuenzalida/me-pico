@@ -17,6 +17,51 @@ export function readForm(
   };
 }
 
+/** A figure above zero, or nothing. Read it with `toNumber`. */
+export function NumberField({
+  label,
+  name,
+  value,
+  hint,
+  onText,
+}: {
+  label: string;
+  name: string;
+  value: number | null | undefined;
+  hint?: string | undefined;
+  onText?: (text: string) => void;
+}) {
+  const hintId = `${name}-hint`;
+  return (
+    <div>
+      <label className="block font-bold">
+        {label}
+        <input
+          name={name}
+          // Not type="number": some keyboards only offer a comma, others only a dot.
+          inputMode="decimal"
+          autoComplete="off"
+          pattern="\s*(?=.*[1-9])[0-9]{1,6}([.,][0-9]{1,2})?\s*"
+          title={texts.form.numberFormat}
+          defaultValue={value?.toString().replace(".", ",")}
+          aria-describedby={hint && hintId}
+          onChange={(event) => onText?.(event.target.value)}
+          className="mt-1 field font-normal"
+        />
+      </label>
+      {hint && (
+        <p id={hintId} className="mt-2 text-base">
+          {hint}
+        </p>
+      )}
+    </div>
+  );
+}
+
+export function toNumber(text: string): number | null {
+  return text ? Number(text.replace(",", ".")) : null;
+}
+
 export function SaveFailed() {
   return (
     <p role="alert" className="rounded-xl border-2 border-float p-4">
