@@ -177,7 +177,7 @@ Una ficha por captura, o una por salida si no hubo. Este orden es fijo:
 | 10 | Foto: nombre del archivo | `photos.original_name` |
 | 11 | Notas | `catches.notes` o `trips.notes` |
 
-A nivel de salida van además hora de inicio, hora de término y pique.
+A nivel de salida van además hora de inicio, hora de término y pique. En una salida sin captura no se muestran los campos que son del pez: especie, tamaño, devuelto y foto. El resto conserva el orden.
 
 El **número** es el orden en que se registró la salida dentro de ese día. Si la salida se mueve a otro día, recibe un código nuevo, y el número de una borrada no se vuelve a usar en ese celular. Las capturas de una salida comparten el ID. *Supuesto por confirmar.* El código es para leerlo: no es la clave ni lleva restricción de único, porque un choque no debe trabar la sincronización.
 

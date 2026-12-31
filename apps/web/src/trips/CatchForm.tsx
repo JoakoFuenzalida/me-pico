@@ -12,11 +12,10 @@ import { db } from "../db";
 import {
   createCatch,
   deleteCatch,
-  listCatches,
   updateCatch,
   type CatchFields,
 } from "../db/catches";
-import { findTrip } from "../db/trips";
+import { findTrip, findTripWithCatches } from "../db/trips";
 import { NotFound } from "../NotFound";
 import { Screen } from "../Screen";
 import { keepStorage } from "../storage";
@@ -50,14 +49,11 @@ export function NewCatch() {
 export function EditCatch() {
   const { tripId = "", id = "" } = useParams();
   const navigate = useNavigate();
-  const data = useLiveQuery(async () => {
-    const trip = await findTrip(db, tripId);
-    const catches = await listCatches(db, tripId);
-    return { trip, fish: catches.find((row) => row.id === id) };
-  }, [tripId, id]);
+  const found = useLiveQuery(() => findTripWithCatches(db, tripId), [tripId]);
 
-  if (!data) return null;
-  const { trip, fish } = data;
+  if (found === undefined) return null;
+  const trip = found?.trip;
+  const fish = found?.catches.find((row) => row.id === id);
   if (!trip || !fish) return <NotFound />;
   return (
     <Screen title={texts.catches.editTitle}>

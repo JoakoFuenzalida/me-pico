@@ -1,4 +1,9 @@
-export { fichaCode, nextFichaCode } from "./ficha";
+export {
+  FICHA_FIELDS,
+  fichaCode,
+  nextFichaCode,
+  type FichaField,
+} from "./ficha";
 export {
   chileanDay,
   chileanTime,

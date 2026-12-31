@@ -16,6 +16,7 @@ test("logs, edits and deletes a trip in airplane mode", async ({
 
   await page.reload();
   await page.getByText("sin pique").click();
+  await page.getByRole("link", { name: "Editar salida" }).click();
   await page.getByLabel("Día").fill("2026-01-05");
   await page.getByLabel("Inicio").fill("21:30");
   await page.getByLabel("Término").fill("01:15");
@@ -29,7 +30,16 @@ test("logs, edits and deletes a trip in airplane mode", async ({
   ).toBeVisible();
   await expect(page.getByText("lunes, 5 de enero de 2026")).toBeVisible();
 
-  await page.getByText("Roca inventada").click();
+  await expect(page.getByRole("term")).toHaveText([
+    "ID",
+    "Fecha y hora",
+    "Lugar",
+    "Captura",
+    "Caña, carrete, multi y líder",
+    "Señuelo",
+    "Notas",
+  ]);
+  await page.getByRole("link", { name: "Editar salida" }).click();
   await expect(page.getByLabel("¿Cuál?")).toHaveValue("Pesca de fondo");
   await page.getByRole("button", { name: "Borrar salida" }).click();
   await page.getByRole("button", { name: "Sí, borrar" }).click();
@@ -79,21 +89,39 @@ test("logs a catch in airplane mode, saying how it was measured", async ({
   await expect(editing).toBeVisible();
   await page.getByLabel("Hora").fill("00:40");
   await save.click();
-  await expect(
-    page.getByText("00:40, 32,5 cm (estimado), devuelto"),
-  ).toBeVisible();
+  const ficha = async () => {
+    const terms = await page.getByRole("term").allTextContents();
+    const values = await page.getByRole("definition").allTextContents();
+    return terms.map((term, i) => [term, values[i]]);
+  };
+  await expect(page.getByText("00:40, 32,5 cm (estimado)")).toBeVisible();
+  expect(await ficha()).toEqual([
+    ["ID", "2026-01-05-1"],
+    ["Fecha y hora", "06-01-2026, 00:40"],
+    ["Lugar", "Sin anotar"],
+    ["Captura", "Sí"],
+    ["Especie", "Jurel"],
+    ["Tamaño y peso", "32,5 cm (estimado)"],
+    ["Caña, carrete, multi y líder", "Sin anotar"],
+    ["Señuelo", "Sin anotar"],
+    ["Devuelto", "Sí"],
+    ["Foto", "Sin anotar"],
+    ["Notas", "Sin anotar"],
+  ]);
 
   await page.reload();
-  await page.getByRole("link", { name: "Jurel" }).click();
+  await page.getByRole("link", { name: "Editar captura" }).click();
   await expect(page.getByLabel("Largo (cm)")).toHaveValue("32,5");
   await page.getByLabel("Especie").selectOption("Otra especie");
   await page.getByLabel("¿Cuál?").fill("Pez inventado");
   await page.getByLabel("Cantidad").fill("3");
   await save.click();
-  await expect(page.getByText("3 × Pez inventado")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Capturas" })).toBeVisible();
+  await page.getByRole("link", { name: "Salidas", exact: true }).click();
+  await page.getByRole("link", { name: /^Lunes.*3 × Pez inventado/i }).click();
 
-  await page.getByRole("link", { name: "Pez inventado" }).click();
+  await page.getByRole("link", { name: "Editar captura" }).click();
   await page.getByRole("button", { name: "Borrar captura" }).click();
   await page.getByRole("button", { name: "Sí, borrar" }).click();
-  await expect(page.getByText("Sin capturas.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Ficha" })).toBeVisible();
 });

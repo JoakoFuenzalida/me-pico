@@ -5,8 +5,9 @@ import { NotFound } from "./NotFound";
 import { Screen } from "./Screen";
 import { texts } from "./texts";
 import { EditCatch, NewCatch } from "./trips/CatchForm";
-import { NewTrip, TripPage } from "./trips/TripForm";
+import { EditTrip, NewTrip } from "./trips/TripForm";
 import { TripList } from "./trips/TripList";
+import { TripPage } from "./trips/TripPage";
 import { UpdatePrompt } from "./UpdatePrompt";
 
 function Spots() {
@@ -42,6 +43,7 @@ export function App() {
         <Route path="/salidas" element={<TripList />} />
         <Route path="/salidas/nueva" element={<NewTrip />} />
         <Route path="/salidas/:id" element={<TripPage />} />
+        <Route path="/salidas/:id/editar" element={<EditTrip />} />
         <Route path="/salidas/:tripId/capturas/nueva" element={<NewCatch />} />
         <Route path="/salidas/:tripId/capturas/:id" element={<EditCatch />} />
         <Route path="/spots" element={<Spots />} />
