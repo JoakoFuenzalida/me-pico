@@ -62,6 +62,50 @@ export function toNumber(text: string): number | null {
   return text ? Number(text.replace(",", ".")) : null;
 }
 
+interface Named {
+  id: string;
+  name: string;
+}
+
+/** One of the things the person saved, or none. */
+export function PickField({
+  label,
+  name,
+  items,
+  current,
+  empty,
+  onChange,
+}: {
+  label: string;
+  name: string;
+  items: Named[];
+  current: Named | undefined;
+  empty: string;
+  onChange?: (id: string) => void;
+}) {
+  // One deleted or archived stays here: what is being edited still has it.
+  const isListed = !current || items.some(({ id }) => id === current.id);
+  const options = isListed ? items : [current, ...items];
+  return (
+    <label className="block font-bold">
+      {label}
+      <select
+        name={name}
+        defaultValue={current?.id ?? ""}
+        onChange={(event) => onChange?.(event.target.value)}
+        className="mt-1 field font-normal"
+      >
+        <option value="">{empty}</option>
+        {options.map(({ id, name }) => (
+          <option key={id} value={id}>
+            {name}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 export function SaveFailed() {
   return (
     <p role="alert" className="rounded-xl border-2 border-float p-4">

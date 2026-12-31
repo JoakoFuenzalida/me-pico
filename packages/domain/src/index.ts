@@ -6,7 +6,9 @@ export {
   type FichaField,
 } from "./ficha";
 export {
+  checkLure,
   checkWeight,
+  needsRigWeight,
   suggestDrag,
   type DragAdvice,
   type DragMissing,

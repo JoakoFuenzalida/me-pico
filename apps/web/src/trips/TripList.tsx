@@ -1,7 +1,7 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { Link } from "react-router";
 import { db } from "../db";
-import { listTripsWithCatches, type TripWithCatches } from "../db/trips";
+import { listTripsWithCatches, type TripSummary } from "../db/trips";
 import { useInstallState } from "../install";
 import { Screen } from "../Screen";
 import { texts } from "../texts";
@@ -44,8 +44,7 @@ export function TripItem({
   trip,
   catches,
   spot,
-}: Pick<TripWithCatches, "trip" | "catches"> &
-  Partial<Pick<TripWithCatches, "spot">>) {
+}: Omit<TripSummary, "spot"> & Partial<TripSummary>) {
   const bite = trip.had_bite ? texts.trips.bite : texts.trips.noBite;
   const details = [
     tripHours(trip),

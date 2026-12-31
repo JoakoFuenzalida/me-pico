@@ -15,6 +15,7 @@ import {
   updateCatch,
   type CatchFields,
 } from "../db/catches";
+import { gearChoices, type GearChoices } from "../db/gearUse";
 import type { NewPhoto } from "../db/photos";
 import { findTrip, findTripWithCatches } from "../db/trips";
 import { NotFound } from "../NotFound";
@@ -23,6 +24,7 @@ import { keepStorage } from "../storage";
 import { texts } from "../texts";
 import { Choices } from "../Choices";
 import { dayAndTime } from "./format";
+import { GearFields, type CatchGear } from "./GearFields";
 import { PhotoField } from "../photos/Photo";
 import type { PreparedPhoto } from "../photos/preparePhoto";
 import {
@@ -43,14 +45,26 @@ const species = [...speciesCatalog].sort((a, b) =>
 
 export function NewCatch() {
   const { tripId = "" } = useParams();
-  const trip = useLiveQuery(() => findTrip(db, tripId), [tripId]);
+  const found = useLiveQuery(async () => {
+    const trip = await findTrip(db, tripId);
+    return trip && { trip, choices: await gearChoices(db, trip) };
+  }, [tripId]);
 
-  if (trip === undefined) return null;
-  if (trip === null) return <NotFound />;
+  if (found === undefined) return null;
+  if (found === null) return <NotFound />;
+  const { trip, choices } = found;
   return (
     <Screen title={texts.catches.newTitle}>
       <CatchForm
         trip={trip}
+        choices={choices}
+        gear={{
+          setup: choices.setups.find(
+            ({ setup }) => setup.id === choices.last.setup_id,
+          ),
+          lure: choices.lures.find(({ id }) => id === choices.last.lure_id),
+          rig_weight_g: choices.last.rig_weight_g,
+        }}
         save={(fields, photo) => createCatch(db, tripId, fields, photo)}
       />
     </Screen>
@@ -62,7 +76,9 @@ export function EditCatch() {
   const navigate = useNavigate();
   const found = useLiveQuery(() => findTripWithCatches(db, tripId), [tripId]);
 
-  if (found === undefined) return null;
+  const choices = useLiveQuery(() => gearChoices(db));
+
+  if (found === undefined || !choices) return null;
   const trip = found?.trip;
   const fish = found?.catches.find((row) => row.id === id);
   if (!trip || !fish) return <NotFound />;
@@ -71,6 +87,12 @@ export function EditCatch() {
       <CatchForm
         trip={trip}
         fish={fish}
+        choices={choices}
+        gear={{
+          setup: found.gear.setups.get(fish.setup_id ?? ""),
+          lure: found.gear.lures.get(fish.lure_id ?? ""),
+          rig_weight_g: fish.rig_weight_g,
+        }}
         photoId={found.photos.get(id)?.id}
         save={(fields, photo) => updateCatch(db, id, fields, photo)}
       />
@@ -104,11 +126,15 @@ function isDuringTrip(trip: Row<"trips">, time: string): boolean {
 function CatchForm({
   trip,
   fish,
+  choices,
+  gear,
   photoId,
   save,
 }: {
   trip: Row<"trips">;
   fish?: Row<"catches">;
+  choices: GearChoices;
+  gear: CatchGear;
   photoId?: string | undefined;
   save: (fields: CatchFields, photo?: NewPhoto | null) => Promise<unknown>;
 }) {
@@ -143,6 +169,9 @@ function CatchForm({
           length_source: toSource(value("lengthSource")),
           weight_g: toNumber(value("weight")),
           weight_source: toSource(value("weightSource")),
+          setup_id: value("setup") || null,
+          lure_id: value("lure") || null,
+          rig_weight_g: toNumber(value("rigWeight")),
           released: value("released") === "yes",
           notes: value("notes"),
         },
@@ -245,6 +274,7 @@ function CatchForm({
         value={fish?.weight_g}
         source={fish?.weight_source}
       />
+      <GearFields choices={choices} start={gear} />
       <Choices
         legend={texts.catches.released}
         name="released"
@@ -275,14 +305,10 @@ function CatchForm({
           <textarea
             name="notes"
             rows={3}
-            aria-describedby="notes-hint"
             defaultValue={fish?.notes}
             className="mt-1 field font-normal"
           />
         </label>
-        <p id="notes-hint" className="mt-2 text-base">
-          {texts.catches.notesHint}
-        </p>
       </div>
       {failed && <SaveFailed />}
       {/* Saving before the photo is ready would leave it out. */}

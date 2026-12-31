@@ -26,6 +26,7 @@ const pier: Draft<"spots"> = {
 };
 const tripTo = (spot_id: string | null): TripFields => ({
   spot_id,
+  setup_id: null,
   started_at: "2027-01-05T11:00:00.000Z",
   ended_at: null,
   technique: "",
@@ -44,6 +45,9 @@ test("a spot shows only its own trips and photos", async () => {
     db,
     trip.id,
     {
+      setup_id: null,
+      lure_id: null,
+      rig_weight_g: null,
       species_id: "trachurus-murphyi",
       species_other: null,
       quantity: 1,

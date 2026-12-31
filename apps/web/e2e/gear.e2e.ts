@@ -137,3 +137,63 @@ test("suggests a drag, or says what it needs", async ({ page }) => {
   await save.click();
   await expect(setups).toContainText("Freno sugerido: 0,75 kg");
 });
+
+test("logs a catch with its gear, and warns when it is too heavy", async ({
+  page,
+  context,
+}) => {
+  await page.goto("/equipo/canas/nuevo");
+  await page.waitForFunction(() => navigator.serviceWorker.controller);
+  await context.setOffline(true);
+  const save = page.getByRole("button", { name: "Guardar", exact: true });
+  const saved = page.getByRole("heading", { name: "Equipo" });
+  await page.getByLabel("Nombre").fill("Caña inventada");
+  await page.getByLabel("Señuelo máximo (g)").fill("7");
+  await save.click();
+  await expect(saved).toBeVisible();
+  await page.goto("/equipo/senuelos/nuevo");
+  await page.getByLabel("Nombre").fill("Jighead inventado");
+  await page.getByRole("radio", { name: "Jighead" }).check();
+  await page.getByLabel("Peso (g)").fill("5");
+  await save.click();
+  await expect(saved).toBeVisible();
+  await page.goto("/equipo/combos/nuevo");
+  await page.getByLabel("Nombre").fill("Muelle");
+  await page
+    .getByRole("combobox", { name: "Caña" })
+    .selectOption("Caña inventada");
+  await save.click();
+  await expect(saved).toBeVisible();
+
+  await page.goto("/salidas/nueva");
+  await page.getByLabel("Combo").selectOption("Muelle");
+  await page.getByRole("radio", { name: "Sí" }).check();
+  await page.getByRole("button", { name: "Guardar y agregar captura" }).click();
+  // The trip's setup is already chosen.
+  await expect(page.getByLabel("Combo").locator("option:checked")).toHaveText(
+    "Muelle",
+  );
+  await page.getByLabel("Especie").selectOption("Jurel");
+  await page.getByLabel("Señuelo").selectOption("Jighead inventado");
+  await expect(page.getByText("Falta el total de lo que lanzas")).toBeVisible();
+  await page.getByLabel("Peso total lanzado (g)").fill("8");
+  await expect(page.getByRole("alert")).toContainText("lanza hasta 7 g");
+  await page
+    .getByRole("group", { name: "¿Devuelto?" })
+    .getByRole("radio", { name: "Sí" })
+    .check();
+  await save.click();
+
+  await expect(
+    page.getByRole("definition").filter({ hasText: "Caña inventada" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Jighead inventado: Jighead, 5 g, 8 g en total"),
+  ).toBeVisible();
+
+  // The next trip remembers it.
+  await page.goto("/salidas/nueva");
+  await expect(page.getByLabel("Combo").locator("option:checked")).toHaveText(
+    "Muelle",
+  );
+});

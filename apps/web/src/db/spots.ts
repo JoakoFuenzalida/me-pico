@@ -1,7 +1,7 @@
 import type { Row } from "@me-pico/domain";
 import type { LocalDatabase } from "./database";
 import { deletePhoto, photosOfSpot } from "./photos";
-import { listTripsWithCatches, type TripWithCatches } from "./trips";
+import { listTripsWithCatches, type TripSummary } from "./trips";
 import { remove } from "./write";
 
 export async function listSpots(db: LocalDatabase): Promise<Row<"spots">[]> {
@@ -22,7 +22,7 @@ export async function findSpot(
 export interface SpotWithHistory {
   spot: Row<"spots">;
   /** Latest first. */
-  trips: Omit<TripWithCatches, "photos">[];
+  trips: TripSummary[];
   photos: Row<"photos">[];
 }
 

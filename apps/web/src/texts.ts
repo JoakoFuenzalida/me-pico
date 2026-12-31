@@ -35,6 +35,10 @@ export const texts = {
     notes: "Notas",
     place: "Lugar",
     noPlace: "Sin anotar",
+    setup: "Combo",
+    noSetup: "Sin anotar",
+    setupHint:
+      "Si lo cambias, también cambia en las capturas que tenían el mismo.",
     newPlace: "Marcar un spot nuevo",
     needsPoint:
       "Falta marcar el punto del spot nuevo. Si no puedes, deja el lugar sin anotar.",
@@ -101,6 +105,23 @@ export const texts = {
     weightSource: "¿Peso medido o estimado?",
     measured: "Medido",
     estimated: "Estimado",
+    setup: "Combo",
+    lure: "Señuelo",
+    notNoted: "Sin anotar",
+    noGear: "Agrega tus combos y señuelos en Equipo para elegirlos aquí.",
+    rigWeight: "Peso total lanzado (g)",
+    rigWeightHint: "Todo lo que vuela, como el jighead más el vinilo.",
+    rigTotal: (grams: string) => `${grams}\u00a0g en total`,
+    weightOk: (max: string) =>
+      `El peso está dentro de lo que lanza la caña, hasta ${max} g.`,
+    weightOver: (max: string) =>
+      `Se pasa del peso: esta caña lanza hasta ${max} g. Puedes guardar igual.`,
+    weightUnknown: {
+      rod: "No puedo revisar el peso. Falta el combo con su caña.",
+      lure_max_g:
+        "No puedo revisar el peso. Falta el señuelo máximo de la caña, en Equipo.",
+      weight: "No puedo revisar el peso. Falta el total de lo que lanzas.",
+    },
     released: "¿Devuelto?",
     photo: "Foto",
     addPhoto: "Agregar foto",
@@ -114,7 +135,6 @@ export const texts = {
     photoOutside: (when: string) =>
       `La foto es del ${when}, fuera de esta salida.`,
     notes: "Notas",
-    notesHint: "Mientras no esté tu equipo, anota aquí el combo y el señuelo.",
     delete: "Borrar captura",
     confirmDelete: "¿Borrar esta captura?",
   },

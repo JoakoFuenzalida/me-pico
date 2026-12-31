@@ -16,7 +16,7 @@ export function TripPage() {
 
   if (found === undefined) return null;
   if (found === null) return <NotFound />;
-  const { trip, catches, photos, spot } = found;
+  const { trip, catches, photos, spot, gear } = found;
   const bite = trip.had_bite ? texts.trips.bite : texts.trips.noBite;
 
   return (
@@ -51,7 +51,7 @@ export function TripPage() {
       </h2>
       {catches.length === 0 && (
         <div className="rounded-2xl bg-mist p-5">
-          <Ficha trip={trip} fish={null} spot={spot} />
+          <Ficha trip={trip} fish={null} spot={spot} gear={gear} />
         </div>
       )}
       <div className="space-y-3">
@@ -80,6 +80,7 @@ export function TripPage() {
                 trip={trip}
                 fish={fish}
                 spot={spot}
+                gear={gear}
                 photo={photos.get(fish.id)}
               />
               <Link

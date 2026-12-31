@@ -30,6 +30,7 @@ afterEach(() => db.delete());
 
 const morning: TripFields = {
   spot_id: null,
+  setup_id: null,
   started_at: "2027-01-05T11:00:00.000Z",
   ended_at: null,
   technique: "Spinning",
@@ -58,6 +59,9 @@ test("a trip gets a new code only when it moves to another day", async () => {
 });
 
 const jurel: CatchFields = {
+  setup_id: null,
+  lure_id: null,
+  rig_weight_g: null,
   species_id: "jurel",
   species_other: null,
   quantity: 1,

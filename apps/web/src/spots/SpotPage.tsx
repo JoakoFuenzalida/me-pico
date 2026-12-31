@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import { Link, useParams } from "react-router";
 import { db } from "../db";
 import { findSpotPage } from "../db/spots";
-import type { TripWithCatches } from "../db/trips";
+import type { TripSummary } from "../db/trips";
 import { SpotMap } from "../map";
 import { NotFound } from "../NotFound";
 import { Screen } from "../Screen";
@@ -44,7 +44,7 @@ export function SpotPage() {
   );
 }
 
-function History({ trips }: { trips: Omit<TripWithCatches, "photos">[] }) {
+function History({ trips }: { trips: TripSummary[] }) {
   if (trips.length === 0) return <p>{texts.spots.noTrips}</p>;
   const results = countResults(
     trips.map(({ trip, catches }) => ({

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { checkWeight, suggestDrag } from "./gear";
+import { checkLure, checkWeight, suggestDrag } from "./gear";
 
 const holds = (rated_kg: number | null, trusted_kg: number | null = null) => ({
   rated_kg,
@@ -63,4 +63,25 @@ test("without a strength, it does not work it out from what is left", () => {
     status: "unknown",
     missing: ["line_kg", "leader"],
   });
+});
+
+test("a jighead alone never proves the whole is fine", () => {
+  const rod = { lure_max_g: 7 };
+  const jighead = { kind: "jighead", weight_g: 5 } as const;
+  expect(checkLure(rod, jighead, null)).toEqual({
+    status: "unknown",
+    missing: "weight",
+  });
+  expect(checkLure(rod, jighead, 8).status).toBe("over");
+  expect(checkLure(rod, jighead, 6).status).toBe("ok");
+  // But if it is already too much, the soft bait will not help.
+  expect(checkLure(rod, { ...jighead, weight_g: 10 }, null).status).toBe(
+    "over",
+  );
+});
+
+test("a jig is cast alone, so its own weight is enough", () => {
+  const jig = { kind: "jig", weight_g: 40 } as const;
+  expect(checkLure({ lure_max_g: 35 }, jig, null).status).toBe("over");
+  expect(checkLure({ lure_max_g: 60 }, jig, null).status).toBe("ok");
 });
