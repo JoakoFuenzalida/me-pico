@@ -39,7 +39,13 @@ export function TripList() {
   );
 }
 
-function TripItem({ trip, catches, spot }: Omit<TripWithCatches, "photos">) {
+/** Leave the spot out where it is already known. */
+export function TripItem({
+  trip,
+  catches,
+  spot,
+}: Pick<TripWithCatches, "trip" | "catches"> &
+  Partial<Pick<TripWithCatches, "spot">>) {
   const bite = trip.had_bite ? texts.trips.bite : texts.trips.noBite;
   const details = [
     tripHours(trip),

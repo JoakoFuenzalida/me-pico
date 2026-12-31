@@ -1,10 +1,18 @@
 import { useLiveQuery } from "dexie-react-hooks";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { db } from "../db";
 import { texts } from "../texts";
 import { preparePhoto, type PreparedPhoto } from "./preparePhoto";
 
-function Picture({ blob, alt }: { blob: Blob; alt: string }) {
+function Picture({
+  blob,
+  alt,
+  className = "",
+}: {
+  blob: Blob;
+  alt: string;
+  className?: string;
+}) {
   const [url, setUrl] = useState<string>();
   useEffect(() => {
     const next = URL.createObjectURL(blob);
@@ -13,26 +21,31 @@ function Picture({ blob, alt }: { blob: Blob; alt: string }) {
       URL.revokeObjectURL(next);
     };
   }, [blob]);
-  return url && <img src={url} alt={alt} className="w-full rounded-xl" />;
+  return (
+    url && (
+      <img src={url} alt={alt} className={`w-full rounded-xl ${className}`} />
+    )
+  );
 }
 
 /** A photo kept in this phone, if there is one. */
 export function SavedPhoto({
   id,
   alt,
+  className,
 }: {
   id: string | undefined;
   alt: string;
+  className?: string;
 }) {
   const file = useLiveQuery(
     () => (id ? db.photo_files.get(id) : undefined),
     [id],
   );
-  if (!file) return null;
   return (
-    <div className="mb-4">
-      <Picture blob={file.blob} alt={alt} />
-    </div>
+    file && (
+      <Picture blob={file.blob} alt={alt} {...(className && { className })} />
+    )
   );
 }
 
@@ -50,21 +63,7 @@ export function PhotoField({
   onPreparing: (preparing: boolean) => void;
   onChange: (photo: PreparedPhoto | null) => void;
 }) {
-  const input = useRef<HTMLInputElement>(null);
-  const [failed, setFailed] = useState(false);
   const hasPhoto = photo ? true : photo === undefined && Boolean(savedId);
-
-  async function pick(file: File) {
-    setFailed(false);
-    onPreparing(true);
-    try {
-      onChange(await preparePhoto(file));
-    } catch (error) {
-      console.error(error);
-      setFailed(true);
-    }
-    onPreparing(false);
-  }
 
   return (
     <div role="group" aria-labelledby="photo-label">
@@ -75,11 +74,67 @@ export function PhotoField({
       {photo === undefined && (
         <SavedPhoto id={savedId} alt={texts.catches.photo} />
       )}
+      <div className="mt-2">
+        <PhotoPicker
+          label={hasPhoto ? texts.catches.changePhoto : texts.catches.addPhoto}
+          preparing={preparing}
+          onPreparing={onPreparing}
+          onPick={onChange}
+        >
+          {hasPhoto && !preparing && (
+            <button
+              type="button"
+              className="btn-plain"
+              onClick={() => {
+                onChange(null);
+              }}
+            >
+              {texts.catches.removePhoto}
+            </button>
+          )}
+        </PhotoPicker>
+      </div>
+    </div>
+  );
+}
+
+/** Asks the phone for a photo, and hands it over ready to keep. */
+export function PhotoPicker({
+  label,
+  preparing,
+  onPreparing,
+  onPick,
+  children,
+}: {
+  label: string;
+  preparing: boolean;
+  onPreparing: (preparing: boolean) => void;
+  onPick: (photo: PreparedPhoto) => void | Promise<void>;
+  /** Other buttons, beside this one. */
+  children?: ReactNode;
+}) {
+  const input = useRef<HTMLInputElement>(null);
+  const [failed, setFailed] = useState(false);
+
+  async function pick(file: File) {
+    setFailed(false);
+    onPreparing(true);
+    try {
+      await onPick(await preparePhoto(file));
+    } catch (error) {
+      console.error(error);
+      setFailed(true);
+    }
+    onPreparing(false);
+  }
+
+  return (
+    <div>
       <input
         ref={input}
         type="file"
         accept="image/*"
-        aria-labelledby="photo-label"
+        aria-label={label}
         className="hidden"
         onChange={(event) => {
           const file = event.target.files?.[0];
@@ -88,30 +143,16 @@ export function PhotoField({
           if (file) void pick(file);
         }}
       />
-      <div className="mt-2 flex gap-2">
+      <div className="flex gap-2">
         <button
           type="button"
           disabled={preparing}
           className="btn-outline grow"
           onClick={() => input.current?.click()}
         >
-          {preparing
-            ? texts.catches.preparingPhoto
-            : hasPhoto
-              ? texts.catches.changePhoto
-              : texts.catches.addPhoto}
+          {preparing ? texts.catches.preparingPhoto : label}
         </button>
-        {hasPhoto && !preparing && (
-          <button
-            type="button"
-            className="btn-plain"
-            onClick={() => {
-              onChange(null);
-            }}
-          >
-            {texts.catches.removePhoto}
-          </button>
-        )}
+        {children}
       </div>
       <p className="mt-2 text-base">{texts.catches.photoHint}</p>
       {failed && (

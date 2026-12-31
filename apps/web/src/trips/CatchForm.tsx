@@ -23,8 +23,8 @@ import { keepStorage } from "../storage";
 import { texts } from "../texts";
 import { Choices } from "../Choices";
 import { dayAndTime } from "./format";
-import { PhotoField } from "./Photo";
-import type { PreparedPhoto } from "./preparePhoto";
+import { PhotoField } from "../photos/Photo";
+import type { PreparedPhoto } from "../photos/preparePhoto";
 import { DeleteButton, readForm, SaveFailed, yesNo } from "../form";
 
 const OTHER = "other";

@@ -10,6 +10,7 @@ import { TripList } from "./trips/TripList";
 import { TripPage } from "./trips/TripPage";
 import { EditSpot, NewSpot } from "./spots/SpotForm";
 import { SpotList } from "./spots/SpotList";
+import { SpotPage } from "./spots/SpotPage";
 import { UpdatePrompt } from "./UpdatePrompt";
 
 function Gear() {
@@ -41,7 +42,8 @@ export function App() {
         <Route path="/salidas/:tripId/capturas/:id" element={<EditCatch />} />
         <Route path="/spots" element={<SpotList />} />
         <Route path="/spots/nuevo" element={<NewSpot />} />
-        <Route path="/spots/:id" element={<EditSpot />} />
+        <Route path="/spots/:id" element={<SpotPage />} />
+        <Route path="/spots/:id/editar" element={<EditSpot />} />
         <Route path="/equipo" element={<Gear />} />
         <Route path="/ajustes" element={<Settings />} />
         <Route path="*" element={<NotFound />} />

@@ -3,8 +3,8 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { useState, type SubmitEvent } from "react";
 import { useNavigate, useParams } from "react-router";
 import { db } from "../db";
-import { findSpot } from "../db/spots";
-import { create, remove, update } from "../db/write";
+import { deleteSpot, findSpot } from "../db/spots";
+import { create, update } from "../db/write";
 import { DeleteButton, readForm, SaveFailed } from "../form";
 import { NotFound } from "../NotFound";
 import { Screen } from "../Screen";
@@ -37,7 +37,7 @@ export function EditSpot() {
         label={texts.spots.delete}
         question={texts.spots.confirmDelete}
         onConfirm={async () => {
-          await remove(db, "spots", id);
+          await deleteSpot(db, id);
           await navigate("/spots", { replace: true });
         }}
       />
@@ -50,7 +50,7 @@ function SpotForm({
   save,
 }: {
   spot?: Row<"spots">;
-  save: (spot: Draft<"spots">) => Promise<unknown>;
+  save: (spot: Draft<"spots">) => Promise<Row<"spots">>;
 }) {
   const navigate = useNavigate();
   const [failed, setFailed] = useState(false);
@@ -69,15 +69,20 @@ function SpotForm({
     event.preventDefault();
     if (!point) return;
     const value = readForm(event);
+    let saved: Row<"spots">;
     try {
-      await save({ ...readSpot(value), ...point, notes: value("notes") });
+      saved = await save({
+        ...readSpot(value),
+        ...point,
+        notes: value("notes"),
+      });
     } catch (error) {
       console.error(error);
       setFailed(true);
       return;
     }
     void keepStorage();
-    await navigate("/spots", { replace: true });
+    await navigate(`/spots/${saved.id}`, { replace: true });
   }
 
   return (

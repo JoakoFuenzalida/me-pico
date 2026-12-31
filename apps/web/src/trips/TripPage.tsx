@@ -7,7 +7,7 @@ import { NotFound } from "../NotFound";
 import { Screen } from "../Screen";
 import { texts } from "../texts";
 import { Ficha } from "./Ficha";
-import { SavedPhoto } from "./Photo";
+import { SavedPhoto } from "../photos/Photo";
 import { catchName, catchSize, longDay, tripHours } from "./format";
 
 export function TripPage() {
@@ -24,7 +24,15 @@ export function TripPage() {
       <p className="text-xl font-bold first-letter:uppercase">
         {longDay(trip.started_at)}
       </p>
-      {spot && <p className="font-bold">{spot.name}</p>}
+      {spot?.deleted_at === null && (
+        <Link
+          to={`/spots/${spot.id}`}
+          className="flex min-h-13 items-center font-bold underline"
+        >
+          {spot.name}
+        </Link>
+      )}
+      {spot?.deleted_at && <p className="font-bold">{spot.name}</p>}
       <p>
         {[tripHours(trip), trip.technique, bite].filter(Boolean).join(", ")}
       </p>
@@ -66,6 +74,7 @@ export function TripPage() {
               <SavedPhoto
                 id={photos.get(fish.id)?.id}
                 alt={texts.catches.photoOf(catchName(fish))}
+                className="mb-4"
               />
               <Ficha
                 trip={trip}

@@ -50,7 +50,9 @@ test("sets a pin from home, sees it on the map, and moves it", async ({
   await page.getByLabel("Nombre").fill("Laguna inventada");
   await page.getByRole("button", { name: "Guardar" }).click();
 
+  await page.getByRole("link", { name: "Spots", exact: true }).click();
   await mapOf(page).getByRole("link", { name: "Laguna inventada" }).click();
+  await page.getByRole("link", { name: "Editar spot" }).click();
 
   const readPoint = () =>
     page.evaluate(
@@ -79,7 +81,9 @@ test("sets a pin from home, sees it on the map, and moves it", async ({
   await page.getByRole("region", { name: "Mapa" }).press("ArrowUp");
   await page.getByRole("button", { name: "Poner el pin aquí" }).click();
   await page.getByRole("button", { name: "Guardar" }).click();
-  await expect(page.getByRole("heading", { name: "Spots" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Laguna inventada" }),
+  ).toBeVisible();
   const after = await readPoint();
   expect(after.source).toBe("pin");
   expect(after.lat).toBeGreaterThan(before.lat);
@@ -103,8 +107,11 @@ test("in airplane mode the spots stay, without the background", async ({
   await expect(
     page.getByText("No se pudo cargar el fondo del mapa"),
   ).toBeVisible();
+  await page.getByRole("link", { name: "Spots", exact: true }).click();
   await mapOf(page).getByRole("link", { name: "Roca inventada" }).click();
-  await expect(page.getByLabel("Nombre")).toHaveValue("Roca inventada");
+  await expect(
+    page.getByRole("heading", { name: "Roca inventada" }),
+  ).toBeVisible();
 });
 
 test("a phone that cannot draw the map still shows the spots page", async ({
