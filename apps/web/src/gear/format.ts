@@ -1,8 +1,9 @@
-import type { Row } from "@me-pico/domain";
+import { suggestDrag, type Row } from "@me-pico/domain";
 import type { SetupWithGear } from "../db/setups";
 import { texts } from "../texts";
 
 const number = new Intl.NumberFormat("es-CL", { useGrouping: false });
+const list = new Intl.ListFormat("es-CL");
 const format = (value: number) => number.format(value);
 
 const withUnit = (value: number | null, unit: string) =>
@@ -64,4 +65,23 @@ export function describeSetup(found: SetupWithGear): string {
       .flatMap((piece) => piece?.name ?? [])
       .join(", ") || texts.setups.noPieces
   );
+}
+
+/** The suggested drag in kilos, or null, and where it comes from or what it needs. */
+export function describeDrag(found: SetupWithGear): {
+  kg: string | null;
+  why: string;
+} {
+  const advice = suggestDrag(found);
+  if (advice.status === "unknown") {
+    const missing = advice.missing.map((key) => texts.setups.dragMissing[key]);
+    return { kg: null, why: texts.setups.dragUnknown(list.format(missing)) };
+  }
+  // Rounded down: a little less drag is the safe side.
+  const kg = texts.setups.dragKg(format(Math.floor(advice.kg * 100) / 100));
+  const why = [
+    texts.setups.dragLimit[advice.limit],
+    !advice.reelKnown && texts.setups.dragNoReel,
+  ];
+  return { kg, why: why.filter(Boolean).join(" ") };
 }

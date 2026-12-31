@@ -6,6 +6,13 @@ export {
   type FichaField,
 } from "./ficha";
 export {
+  checkWeight,
+  suggestDrag,
+  type DragAdvice,
+  type DragMissing,
+  type WeightCheck,
+} from "./gear";
+export {
   chileanDay,
   chileanTime,
   moveWithTrip,
