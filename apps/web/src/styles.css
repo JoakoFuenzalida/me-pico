@@ -41,3 +41,11 @@
 @utility btn {
   @apply inline-flex min-h-13 items-center justify-center rounded-xl bg-deep px-6 font-bold text-white;
 }
+
+@utility btn-plain {
+  @apply inline-flex min-h-13 items-center justify-center rounded-xl px-4 font-bold underline underline-offset-4;
+}
+
+@utility field {
+  @apply block min-h-13 w-full rounded-xl border-2 border-deep bg-white px-3 py-2;
+}
