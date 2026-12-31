@@ -59,7 +59,7 @@ export default function PointPicker({
       <div className="relative mb-3">
         <div
           ref={container}
-          className="h-80 overflow-hidden rounded-2xl bg-mist"
+          className="isolate h-80 overflow-hidden rounded-2xl bg-mist"
         />
         <div className="pointer-events-none absolute bottom-1/2 left-1/2 -translate-x-1/2">
           <PinIcon className="fill-float" />

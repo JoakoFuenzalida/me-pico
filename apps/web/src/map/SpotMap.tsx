@@ -42,7 +42,7 @@ export default function SpotMap({ spots }: { spots: Row<"spots">[] }) {
     <div>
       <div
         ref={container}
-        className="h-80 overflow-hidden rounded-2xl bg-mist"
+        className="isolate h-80 overflow-hidden rounded-2xl bg-mist"
       />
       {map &&
         spots.map((spot) => <SpotPin key={spot.id} map={map} spot={spot} />)}
