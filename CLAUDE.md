@@ -27,7 +27,7 @@ PWA de pesca recreativa en Chile: bitácora de salidas, spots, equipo y álbum d
 ## Reglas que no se rompen
 
 1. **Guardar nunca depende de la red.** Las pantallas leen y escriben en Dexie. Solo el motor de sync habla con las tablas de Supabase.
-2. **Dato y marca de pendiente, en la misma transacción.**
+2. **Dato y marca de pendiente, en la misma transacción.** Se escribe solo con `create`, `update` y `remove` de `apps/web/src/db/write.ts`.
 3. **Los ids se crean en el celular.** Todo envío se puede repetir sin duplicar.
 4. **Borrar es `deleted_at`.**
 5. **RLS en toda tabla y bucket, con prueba** de que otro usuario no lee ni escribe.
