@@ -1,50 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-
-const CLOUD = "https://cloud.test/auth/v1";
-const user = { id: "00000000-0000-4000-8000-000000000001", aud: "" };
-const email = "ana@example.com";
-const headers = { "access-control-allow-origin": "*" };
-
-/** Answers for the cloud: only one password is right, and refreshing never works. */
-async function fakeCloud(page: Page, expires_in = 3600) {
-  await page.route(`${CLOUD}/**`, async (route) => {
-    const request = route.request();
-    if (request.method() === "OPTIONS") {
-      await route.fulfill({
-        headers: {
-          ...headers,
-          "access-control-allow-headers": "*, authorization",
-        },
-      });
-      return;
-    }
-    const body = (request.postDataJSON() ?? {}) as { password?: string };
-    if (body.password === "correcta") {
-      const session = { access_token: "a.b.c", refresh_token: "r", expires_in };
-      const json = {
-        ...session,
-        token_type: "bearer",
-        user: { ...user, email },
-      };
-      await route.fulfill({ headers, json });
-      return;
-    }
-    const code = body.password
-      ? "invalid_credentials"
-      : "refresh_token_not_found";
-    await route.fulfill({
-      status: 400,
-      headers,
-      json: { error_code: code, msg: code },
-    });
-  });
-}
-
-async function signIn(page: Page, password: string) {
-  await page.getByLabel("Correo").fill(email);
-  await page.getByLabel("Contraseña").fill(password);
-  await page.getByRole("button", { name: "Entrar" }).click();
-}
+import { email, fakeCloud, signIn } from "./fakeCloud";
 
 async function logTrip(page: Page) {
   await page.getByRole("link", { name: "Salidas", exact: true }).click();

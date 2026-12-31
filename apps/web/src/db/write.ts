@@ -4,7 +4,7 @@ import {
   type Row,
   type TableName,
 } from "@me-pico/domain";
-import type { LocalDatabase } from "./database";
+import type { LocalDatabase, PendingMark } from "./database";
 
 /** Never earlier than the previous edit, even if the phone's clock went back: the last edit wins. */
 function nextEdit(previous?: string): string {
@@ -12,7 +12,7 @@ function nextEdit(previous?: string): string {
   return new Date(Math.max(Date.now(), after)).toISOString();
 }
 
-/** The only way into the tables: row and pending mark are saved together, or neither is. */
+/** The only way in for what the person writes: row and pending mark are saved together, or neither is. */
 async function put<T extends TableName>(
   db: LocalDatabase,
   table: T,
@@ -70,5 +70,27 @@ function edit<T extends TableName>(
     if (!row) throw new Error(`No ${table} row with id ${id}`);
     const edited_at = nextEdit(row.edited_at);
     return put(db, table, { ...row, ...changesAt(edited_at), edited_at });
+  });
+}
+
+/**
+ * The cloud answered for a row that was sent. If it was edited meanwhile, or the phone was
+ * emptied, there is nothing to settle: what the person wrote last is never overwritten.
+ */
+export function settle<T extends TableName>(
+  db: LocalDatabase,
+  sent: PendingMark & { table: T },
+  answer: { newer?: Row<T> | undefined } | { error: string },
+): Promise<void> {
+  const { table, id } = sent;
+  return db.transaction("rw", [table, "pending"], async () => {
+    const mark = await db.pending.get([table, id]);
+    if (mark?.change !== sent.change) return;
+    if ("error" in answer) {
+      await db.pending.put({ ...mark, error: answer.error });
+      return;
+    }
+    await db.pending.delete([table, id]);
+    if (answer.newer) await db.table<Row<T>, string>(table).put(answer.newer);
   });
 }

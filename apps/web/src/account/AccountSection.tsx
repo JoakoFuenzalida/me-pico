@@ -54,7 +54,7 @@ function SignedIn({
   return (
     <>
       <p className="break-words">{texts.account.signedInAs(account.email)}</p>
-      <p className="mt-2">{texts.account.notYet}</p>
+      <p className="mt-2">{texts.account.backup}</p>
       {isExpired && (
         <div className="mt-4">
           <p className="mb-4 font-bold">{texts.account.expired}</p>
