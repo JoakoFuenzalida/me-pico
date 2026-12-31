@@ -67,9 +67,15 @@ Node 22.22 o superior y pnpm (la versión la fija `package.json`).
 
 TypeScript queda en 6.0 mientras `typescript-eslint` no acepte la versión 7.
 
-GitHub Actions corre `check`, `test` y `test:e2e` en cada PR. Las pruebas de pantalla terminan en `.e2e.ts`, para que Vitest no las tome.
+GitHub Actions corre `check`, `test`, `test:e2e` y `test:db` en cada PR. Las pruebas de pantalla terminan en `.e2e.ts` y las de la nube en `.db.ts`, para que Vitest no las tome.
 
-Por venir, en la tarea 19: `pnpm test:db` (RLS contra Supabase local).
+La nube se prueba en local, con Docker andando y sin tocar la de verdad:
+
+| Comando | Hace |
+|---|---|
+| `pnpm db:start` / `pnpm db:stop` | Prende y apaga una Supabase local. Al apagar se borran sus datos |
+| `pnpm db:reset` | La rehace desde las migraciones |
+| `pnpm test:db` | Permisos con dos usuarios y conflictos. Obligatorio si cambia algo en `supabase/` |
 
 ## Publicación
 

@@ -21,7 +21,7 @@ flowchart LR
   end
   subgraph cloud["Supabase (plan gratis)"]
     AUTH["Auth"]
-    PG[("Postgres + PostGIS<br/>RLS en todas las tablas")]
+    PG[("Postgres<br/>RLS en todas las tablas")]
     ST[("Storage<br/>fotos privadas")]
   end
   VERCEL["Vercel<br/>archivos estáticos"] --> SW
@@ -57,8 +57,8 @@ Versiones publicadas en npm al 30-12-2026. Se fijan en el lockfile al crear el r
 | Formularios | Zod | Un solo esquema valida formulario, importación y datos bajados |
 | Mapa | MapLibre GL 6 con OpenFreeMap | Se carga solo al abrir un mapa. `VITE_MAP_STYLE_URL` cambia el proveedor |
 | Estilos | Tailwind 4 | |
-| Nube | Supabase (Postgres, PostGIS, Auth, Storage) | |
-| Pruebas | Vitest, Playwright, pgTAP | Lógica, flujos sin conexión, RLS |
+| Nube | Supabase (Postgres, Auth, Storage) | PostGIS se activa cuando algo lo use |
+| Pruebas | Vitest, Playwright | Lógica y flujos sin conexión. La RLS se prueba con Vitest por la misma API que usa la app, contra una Supabase local |
 
 **Lo que no usamos, y por qué**
 
@@ -122,7 +122,7 @@ sequenceDiagram
 2. **La cola guarda marcas, no copias.** Cada marca dice "esta fila cambió". Al enviar se lee la fila actual. Cien ediciones sin señal son un solo envío.
 3. **Registro y marca se escriben en la misma transacción.** No puede quedar un dato sin marca.
 4. **Orden de subida:** equipo, combos, spots, salidas, capturas, fichas de foto y al final los archivos de foto. Así ninguna fila llega antes que aquello a lo que apunta.
-5. **Conflictos: gana la última edición, por fila completa**, según `edited_at`. Un trigger descarta en la nube una edición más vieja que la guardada. Con un celular por persona, y cada uno editando solo lo suyo, el caso es raro.
+5. **Conflictos: gana la última edición, por fila completa**, según `edited_at`. Un trigger descarta en la nube una edición más vieja que la guardada, o la misma repetida, y devuelve la fila que quedó. Con un celular por persona, y cada uno editando solo lo suyo, el caso es raro.
 6. **Borrar es marcar `deleted_at`.** El otro lado se entera y no reaparece.
 7. **Bajar es incremental**, por un número de revisión (`rev`) que asigna la nube. Se repite un tramo chico de revisiones ya vistas, porque dos transacciones simultáneas pueden confirmarse en desorden. Repetir es inofensivo.
 8. **Una sola sincronización a la vez**, con Web Locks, aunque haya dos pestañas abiertas.

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  // Only what differs from the defaults: https://supabase.com/docs/guides/local-development/cli/config
+  "project_id": "me-pico",
+  "api": {
+    "schemas": ["public"],
+    // Each table says who can use it, in its migration.
+    "auto_expose_new_tables": false,
+  },
+  "db": { "major_version": 17, "seed": { "enabled": false } },
+  "auth": {
+    // Joako creates the accounts by hand.
+    "enable_signup": false,
+    "minimum_password_length": 8,
+  },
+  // Nothing uses these yet. Without them it starts faster.
+  "realtime": { "enabled": false },
+  "studio": { "enabled": false },
+  "local_smtp": { "enabled": false },
+  "edge_runtime": { "enabled": false },
+  "analytics": { "enabled": false },
+}
