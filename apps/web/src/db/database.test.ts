@@ -18,5 +18,6 @@ test("a phone with the first version keeps its data after updating", async () =>
   expect(await after.trips.get("a")).toMatchObject({ notes: "Roca inventada" });
   expect(await after.pending.count()).toBe(1);
   expect(await after.photo_files.count()).toBe(0);
+  expect(await after.account.count()).toBe(0);
   await after.delete();
 });

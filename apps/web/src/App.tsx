@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
+import { AccountSection } from "./account/AccountSection";
 import { BottomNav } from "./BottomNav";
 import { EditGear, NewGear } from "./gear/GearForm";
 import { GearList } from "./gear/GearList";
@@ -19,7 +20,10 @@ import { UpdatePrompt } from "./UpdatePrompt";
 function Settings() {
   return (
     <Screen title={texts.nav.settings}>
-      <InstallSection />
+      <div className="space-y-6">
+        <AccountSection />
+        <InstallSection />
+      </div>
     </Screen>
   );
 }

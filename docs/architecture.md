@@ -149,9 +149,11 @@ En ambos se pide almacenamiento persistente. Si la app no está instalada en iPh
 
 ### Cuenta y datos locales
 
-- La **primera** vez hay que entrar con señal. Después la app abre sin validar la sesión contra la nube.
+- **La app se usa sin cuenta.** Entrar, desde Ajustes y con señal, solo hace falta para respaldar. Lo registrado antes se conserva.
+- La app nunca espera a la nube para abrir. El celular recuerda de quién son los datos en la tabla local `account`.
+- Otra cuenta no puede entrar mientras el celular tenga datos de alguien: primero hay que cerrar esa sesión.
 - Si la sesión vence, se sigue registrando. Solo se detiene la sincronización hasta volver a entrar.
-- Cerrar sesión con pendientes pide confirmación, porque borra la base local.
+- Cerrar sesión borra la base local. Siempre pide confirmación, y si hay registros que no están en la nube dice cuántos se pierden.
 
 ## Fotos
 

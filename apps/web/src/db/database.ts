@@ -16,11 +16,19 @@ export interface PhotoFile {
   blob: Blob;
 }
 
+/** Whose data this phone holds. At most one row. */
+export interface Account {
+  /** Their id in the cloud. */
+  id: string;
+  email: string;
+}
+
 export type LocalDatabase = Dexie & {
   [T in TableName]: EntityTable<Row<T>, "id">;
 } & {
   pending: Table<PendingMark, [TableName, string]>;
   photo_files: Table<PhotoFile, string>;
+  account: Table<Account, string>;
 };
 
 export function openDatabase(name = "me-pico"): LocalDatabase {
@@ -39,5 +47,6 @@ export function openDatabase(name = "me-pico"): LocalDatabase {
     pending: "[table+id]",
   });
   db.version(2).stores({ photo_files: "id" });
+  db.version(3).stores({ account: "id" });
   return db;
 }
