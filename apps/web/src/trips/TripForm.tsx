@@ -1,8 +1,9 @@
 import { chileanDay, chileanTime, tripTimes, type Row } from "@me-pico/domain";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useState, type SubmitEvent } from "react";
-import { useNavigate, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 import { db } from "../db";
+import { listCatches } from "../db/catches";
 import {
   createTrip,
   deleteTrip,
@@ -14,7 +15,9 @@ import { NotFound } from "../NotFound";
 import { Screen } from "../Screen";
 import { keepStorage } from "../storage";
 import { texts } from "../texts";
+import { CatchList } from "./CatchList";
 import { Choices } from "./Choices";
+import { DeleteButton, readForm, SaveFailed, yesNo } from "./form";
 
 const OTHER = "other";
 
@@ -26,26 +29,55 @@ export function NewTrip() {
   );
 }
 
-export function EditTrip() {
+export function TripPage() {
   const { id = "" } = useParams();
-  const trip = useLiveQuery(() => findTrip(db, id), [id]);
+  const navigate = useNavigate();
+  const data = useLiveQuery(async () => {
+    const [trip, catches] = await Promise.all([
+      findTrip(db, id),
+      listCatches(db, id),
+    ]);
+    return { trip, catches };
+  }, [id]);
 
-  if (trip === undefined) return null;
-  if (trip === null) return <NotFound />;
+  if (!data) return null;
+  const { trip, catches } = data;
+  if (!trip) return <NotFound />;
   return (
-    <Screen title={texts.trip.editTitle}>
-      <TripForm trip={trip} save={(fields) => updateTrip(db, id, fields)} />
-      <DeleteTrip id={id} />
+    <Screen title={texts.trip.title}>
+      <section className="mb-10">
+        <h2 className="mb-2 text-2xl font-bold">{texts.catches.title}</h2>
+        <CatchList catches={catches} />
+        <Link to={`/salidas/${id}/capturas/nueva`} className="btn w-full">
+          {texts.catches.add}
+        </Link>
+      </section>
+      <h2 className="mb-4 text-2xl font-bold">{texts.trip.details}</h2>
+      <TripForm
+        trip={trip}
+        hasCatches={catches.length > 0}
+        save={(fields) => updateTrip(db, id, fields)}
+      />
+      <DeleteButton
+        label={texts.trip.delete}
+        question={texts.trip.confirmDelete}
+        onConfirm={async () => {
+          await deleteTrip(db, id);
+          await navigate("/salidas", { replace: true });
+        }}
+      />
     </Screen>
   );
 }
 
 function TripForm({
   trip,
+  hasCatches = false,
   save,
 }: {
   trip?: Row<"trips">;
-  save: (fields: TripFields) => Promise<unknown>;
+  hasCatches?: boolean;
+  save: (fields: TripFields) => Promise<Row<"trips">>;
 }) {
   const navigate = useNavigate();
   const [failed, setFailed] = useState(false);
@@ -56,20 +88,20 @@ function TripForm({
       ? trip.technique
       : OTHER;
   });
+  const [hadBite, setHadBite] = useState(
+    trip && (trip.had_bite ? "yes" : "no"),
+  );
   const start = trip ? new Date(trip.started_at) : openedAt;
 
   async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    const value = (name: string) => {
-      const entry = data.get(name);
-      return typeof entry === "string" ? entry.trim() : "";
-    };
+    const value = readForm(event);
+    let saved: Row<"trips">;
     try {
-      await save({
+      saved = await save({
         ...tripTimes(value("day"), value("start"), value("end") || null),
         technique: technique === OTHER ? value("otherTechnique") : technique,
-        had_bite: value("hadBite") === "yes",
+        had_bite: hasCatches || hadBite === "yes",
         notes: value("notes"),
       });
     } catch (error) {
@@ -78,8 +110,15 @@ function TripForm({
       return;
     }
     void keepStorage();
-    await navigate("/salidas", { replace: true });
+    await navigate(
+      value("next") === "catch"
+        ? `/salidas/${saved.id}/capturas/nueva`
+        : "/salidas",
+      { replace: true },
+    );
   }
+
+  const canAddCatch = !trip && hadBite === "yes";
 
   return (
     <form onSubmit={(event) => void submit(event)} className="space-y-6">
@@ -123,16 +162,16 @@ function TripForm({
           {texts.trip.endHint}
         </p>
       </div>
-      <Choices
-        legend={texts.trip.hadBite}
-        name="hadBite"
-        required
-        defaultValue={trip && (trip.had_bite ? "yes" : "no")}
-        options={[
-          { value: "yes", label: texts.trip.yes },
-          { value: "no", label: texts.trip.no },
-        ]}
-      />
+      {!hasCatches && (
+        <Choices
+          legend={texts.trip.hadBite}
+          name="hadBite"
+          required
+          defaultValue={hadBite}
+          onChange={setHadBite}
+          options={yesNo}
+        />
+      )}
       <Choices
         legend={texts.trip.technique}
         name="technique"
@@ -172,61 +211,18 @@ function TripForm({
           {texts.trip.notesHint}
         </p>
       </div>
-      {failed && (
-        <p role="alert" className="rounded-xl border-2 border-float p-4">
-          {texts.trip.saveFailed}
-        </p>
+      {failed && <SaveFailed />}
+      {canAddCatch && (
+        <button type="submit" name="next" value="catch" className="btn w-full">
+          {texts.trip.saveAndAddCatch}
+        </button>
       )}
-      <button type="submit" className="btn w-full">
-        {texts.trip.save}
+      <button
+        type="submit"
+        className={`${canAddCatch ? "btn-plain" : "btn"} w-full`}
+      >
+        {texts.form.save}
       </button>
     </form>
-  );
-}
-
-function DeleteTrip({ id }: { id: string }) {
-  const navigate = useNavigate();
-  const [asking, setAsking] = useState(false);
-
-  if (!asking) {
-    return (
-      <button
-        type="button"
-        className="mt-4 btn-plain w-full"
-        onClick={() => {
-          setAsking(true);
-        }}
-      >
-        {texts.trip.delete}
-      </button>
-    );
-  }
-  return (
-    <div role="group" className="mt-6 rounded-2xl bg-mist p-5">
-      <p className="mb-4 font-bold">{texts.trip.confirmDelete}</p>
-      <div className="grid grid-cols-2 gap-2">
-        <button
-          type="button"
-          autoFocus
-          className="btn-plain"
-          onClick={() => {
-            setAsking(false);
-          }}
-        >
-          {texts.trip.cancel}
-        </button>
-        <button
-          type="button"
-          className="btn"
-          onClick={() => {
-            void deleteTrip(db, id).then(() =>
-              navigate("/salidas", { replace: true }),
-            );
-          }}
-        >
-          {texts.trip.confirmYes}
-        </button>
-      </div>
-    </div>
   );
 }

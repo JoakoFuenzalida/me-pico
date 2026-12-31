@@ -1,5 +1,6 @@
 import "fake-indexeddb/auto";
 import { afterEach, beforeEach, expect, test } from "vitest";
+import { createCatch, listCatches, type CatchFields } from "./catches";
 import { openDatabase, type LocalDatabase } from "./database";
 import {
   createTrip,
@@ -46,28 +47,46 @@ test("a trip gets a new code only when it moves to another day", async () => {
   expect((await updateTrip(db, id, nextDay)).code).toBe("2027-01-06-2");
 });
 
+const jurel: CatchFields = {
+  species_id: "jurel",
+  species_other: null,
+  quantity: 1,
+  caught_at: "2027-01-05T12:30:00.000Z",
+  length_cm: null,
+  length_source: null,
+  weight_g: null,
+  weight_source: null,
+  released: true,
+  notes: "",
+};
+
+test("a catch means there was a bite, even if the trip is edited later", async () => {
+  const { id } = await createTrip(db, morning);
+  await createCatch(db, id, jurel);
+  expect(await findTrip(db, id)).toMatchObject({ had_bite: true });
+  await updateTrip(db, id, morning);
+  expect(await findTrip(db, id)).toMatchObject({ had_bite: true });
+});
+
+test("catches move along when the trip changes day, and stay put otherwise", async () => {
+  const { id } = await createTrip(db, morning);
+  await createCatch(db, id, jurel);
+  await updateTrip(db, id, {
+    ...morning,
+    started_at: "2027-01-05T12:00:00.000Z",
+  });
+  expect((await listCatches(db, id))[0]?.caught_at).toBe(jurel.caught_at);
+  await updateTrip(db, id, nextDay);
+  expect((await listCatches(db, id))[0]?.caught_at).toBe(
+    "2027-01-06T12:30:00.000Z",
+  );
+});
+
 test("deleting a trip deletes its catches and photos, and leaves the rest", async () => {
   const trip = await createTrip(db, morning);
   const other = await createTrip(db, morning);
-  const fishOf = (trip_id: string) =>
-    create(db, "catches", {
-      trip_id,
-      species_id: "jurel",
-      species_other: null,
-      quantity: 1,
-      caught_at: morning.started_at,
-      length_cm: null,
-      length_source: null,
-      weight_g: null,
-      weight_source: null,
-      setup_id: null,
-      lure_id: null,
-      rig_weight_g: null,
-      released: true,
-      notes: "",
-    });
-  const fish = await fishOf(trip.id);
-  const otherFish = await fishOf(other.id);
+  const fish = await createCatch(db, trip.id, jurel);
+  const otherFish = await createCatch(db, other.id, jurel);
   const photo = await create(db, "photos", {
     catch_id: fish.id,
     spot_id: null,

@@ -45,3 +45,55 @@ test("does not save until the bite is answered", async ({ page }) => {
   await page.goto("/salidas");
   await expect(page.getByText("Aquí van a quedar tus salidas")).toBeVisible();
 });
+
+test("logs a catch in airplane mode, saying how it was measured", async ({
+  page,
+  context,
+}) => {
+  await page.goto("/");
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await context.setOffline(true);
+
+  await page.goto("/salidas/nueva");
+  await page.getByLabel("Día").fill("2026-01-05");
+  await page.getByLabel("Inicio").fill("21:30");
+  await page.getByLabel("Término").fill("01:15");
+  await page.getByRole("radio", { name: "Sí" }).check();
+  await page.getByRole("button", { name: "Guardar y agregar captura" }).click();
+
+  const save = page.getByRole("button", { name: "Guardar" });
+  const editing = page.getByRole("heading", { name: "Nueva captura" });
+  await page.getByLabel("Especie").selectOption("Jurel");
+  await page.getByLabel("Largo (cm)").fill("32,5");
+  await page
+    .getByRole("group", { name: "¿Devuelto?" })
+    .getByRole("radio", { name: "Sí" })
+    .check();
+
+  // A measure without its source, or a time outside the trip, is not saved.
+  await save.click();
+  await expect(editing).toBeVisible();
+  await page.getByRole("radio", { name: "Estimado" }).check();
+  await page.getByLabel("Hora").fill("03:00");
+  await save.click();
+  await expect(editing).toBeVisible();
+  await page.getByLabel("Hora").fill("00:40");
+  await save.click();
+  await expect(
+    page.getByText("00:40, 32,5 cm (estimado), devuelto"),
+  ).toBeVisible();
+
+  await page.reload();
+  await page.getByRole("link", { name: "Jurel" }).click();
+  await expect(page.getByLabel("Largo (cm)")).toHaveValue("32,5");
+  await page.getByLabel("Especie").selectOption("Otra especie");
+  await page.getByLabel("¿Cuál?").fill("Pez inventado");
+  await page.getByLabel("Cantidad").fill("3");
+  await save.click();
+  await expect(page.getByText("3 × Pez inventado")).toBeVisible();
+
+  await page.getByRole("link", { name: "Pez inventado" }).click();
+  await page.getByRole("button", { name: "Borrar captura" }).click();
+  await page.getByRole("button", { name: "Sí, borrar" }).click();
+  await expect(page.getByText("Sin capturas.")).toBeVisible();
+});
