@@ -186,6 +186,17 @@ Al importar:
 
 El zip lo hace `@zip.js/zip.js` (BSD-3), que trabaja foto por foto y no con todas a la vez en memoria. Se descarga aparte y queda guardado para usarse sin señal. **Hay que probar la descarga en un iPhone real** con la app instalada.
 
+## Mapa sin señal
+
+En Spots, "Guardar el mapa para ir sin señal", se guarda lo que muestra el mapa: la zona completa o nada.
+
+- El mapa pide todos sus archivos por `apps/web/src/map/savedMap.ts`, que busca primero en el celular (`map_files`) y después en la red.
+- Las piezas se guardan por fuente y posición, no por dirección: OpenFreeMap cambia la dirección con cada actualización.
+- Se respetan sus [condiciones](https://openfreemap.org/tos/), revisadas el 31-12-2026: hasta 3.000 piezas y 50 MB por descarga, con 4 pedidos a la vez. La app se limita a 1.000 piezas, unos 50 km de lado.
+- No se sube ni entra al respaldo. Cerrar sesión lo borra, porque dice dónde pesca alguien.
+- No se actualiza solo. Para renovarla se borra y se guarda de nuevo.
+- **Falta medir** cuánto pesa una zona real. La app lo muestra al terminar.
+
 ## Seguridad
 
 - RLS en todas las tablas y en el bucket de fotos, con pruebas que intentan leer y escribir datos ajenos.
